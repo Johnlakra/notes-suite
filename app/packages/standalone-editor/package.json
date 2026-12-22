@@ -1,0 +1,60 @@
+{
+  "name": "@notes-suite/editor",
+  "version": "0.1.0",
+  "description": "Standalone rich text editor: React component, framework-free API, and WebView page.",
+  "license": "GPL-3.0-or-later",
+  "private": true,
+  "type": "module",
+  "main": "./dist/lib/index.js",
+  "module": "./dist/lib/index.js",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./dist/lib/index.js"
+    },
+    "./styles.css": "./dist/lib/style.css",
+    "./standalone.js": "./dist/standalone/notes-editor.js",
+    "./standalone.css": "./dist/standalone/notes-editor.css",
+    "./webview.html": "./dist/webview/index.html"
+  },
+  "files": [
+    "dist",
+    "src",
+    "docs",
+    "README.md"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "node scripts/build.mjs",
+    "test": "playwright test"
+  },
+  "dependencies": {
+    "@emotion/react": "^11.11.1",
+    "@mdi/js": "^7.4.47",
+    "@mdi/react": "^1.6.1",
+    "@notesnook/editor": "file:../editor",
+    "@notesnook/intl": "file:../intl",
+    "@notesnook/theme": "file:../theme",
+    "@notesnook/ui": "file:../ui",
+    "@theme-ui/color": "^0.16.1",
+    "@theme-ui/components": "^0.16.1",
+    "@theme-ui/core": "^0.16.1",
+    "katex": "^0.16.11",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-modal": "^3.16.3",
+    "zustand": "^4.5.5"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.2",
+    "@rollup/plugin-inject": "^5.1.0",
+    "@types/react": "^18.3.5",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.7.0",
+    "buffer": "^6.0.3",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11",
+    "vite-plugin-singlefile": "^2.0.3"
+  }
+}

@@ -16,6 +16,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+import { getServerUrl } from "./app/common/server";
 import "./globals.js";
 import NetInfo from "@react-native-community/netinfo";
 import React from "react";
@@ -54,10 +55,9 @@ if (!IS_SHARE_EXTENSION) {
 
 enableFreeze(true);
 NetInfo.configure({
-  reachabilityUrl: "https://api.notesnook.com/health",
+  reachabilityUrl: `${getServerUrl()}/health`,
   reachabilityTest: (response) => {
     if (!response) return false;
-    console.log("reachabilty test", response.status);
     return response?.status >= 200 && response?.status < 300;
   }
 });

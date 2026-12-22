@@ -152,7 +152,7 @@ const features = {
       essential: createLimit("100MB", 100 * 1024 * 1024),
       pro: createLimit("1GB", 1024 * 1024 * 1024),
       believer: createLimit("5GB", 5 * 1024 * 1024 * 1024),
-      legacyPro: createLimit("512MB", 512 * 1024 * 1024)
+      legacyPro: createLimit("infinity", Infinity)
     }
   }),
   fullQualityImages: createFeature({
@@ -648,10 +648,10 @@ export async function areFeaturesAvailable<TIds extends FeatureId[]>(
   return results;
 }
 
+// Likhta has no paid plans: everyone gets every feature. File size and storage
+// are limited by the server, not by the app.
 async function getUserPlan() {
-  const user = await db.user.getUser();
-  const plan = user?.subscription?.plan || SubscriptionPlan.FREE;
-  return plan;
+  return SubscriptionPlan.LEGACY_PRO;
 }
 
 async function availableOn(id: FeatureId, value?: number) {

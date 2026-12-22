@@ -85,7 +85,7 @@ import { DefaultAppStyles } from "../../utils/styles";
             type: "promo",
             title: "15% Off",
             platforms: ["android"],
-            data: "com.streetwriters.notesnook.sub.yr.15"
+            data: "com.likhta.notes.sub.yr.15"
           }
         ],
         platforms: ["all"]

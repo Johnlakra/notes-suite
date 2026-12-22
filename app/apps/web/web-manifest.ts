@@ -20,10 +20,10 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import { ManifestOptions } from "vite-plugin-pwa";
 
 export const WEB_MANIFEST: Partial<ManifestOptions> = {
-  name: "Notesnook",
+  name: "Likhta",
   description:
-    "A fully open source & end-to-end encrypted note taking alternative to Evernote.",
-  short_name: "Notesnook",
+    "Private, end-to-end encrypted notes on your own server.",
+  short_name: "Likhta",
   shortcuts: [
     {
       name: "New note",
@@ -72,43 +72,6 @@ export const WEB_MANIFEST: Partial<ManifestOptions> = {
       sizes: "512x512",
       type: "image/png",
       purpose: "maskable"
-    }
-  ],
-  screenshots: [
-    {
-      src: "/screenshots/screenshot-1.jpg",
-      sizes: "1080x1920",
-      type: "image/jpeg"
-    },
-    {
-      src: "/screenshots/screenshot-2.jpg",
-      sizes: "1080x1920",
-      type: "image/jpeg"
-    },
-    {
-      src: "/screenshots/screenshot-3.jpg",
-      sizes: "1080x1920",
-      type: "image/jpeg"
-    },
-    {
-      src: "/screenshots/screenshot-4.jpg",
-      sizes: "1080x1920",
-      type: "image/jpeg"
-    },
-    {
-      src: "/screenshots/screenshot-5.jpg",
-      sizes: "1080x1920",
-      type: "image/jpeg"
-    },
-    {
-      src: "/screenshots/screenshot-6.jpg",
-      sizes: "1080x1920",
-      type: "image/jpeg"
-    },
-    {
-      src: "/screenshots/screenshot-7.jpg",
-      sizes: "1080x1920",
-      type: "image/jpeg"
     }
   ],
   related_applications: [

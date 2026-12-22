@@ -22,13 +22,20 @@ import { appVersion } from "../../utils/version";
 import { writeText } from "clipboard-polyfill";
 import { showToast } from "../../utils/toast";
 import { checkForUpdate, downloadUpdate } from "../../utils/updater";
-import { isMacStoreApp } from "../../utils/platform";
 import { clearLogs, downloadLogs } from "../../utils/logger";
 import { useAutoUpdateStore } from "../../hooks/use-auto-updater";
 import { IssueDialog } from "../issue-dialog";
 import { strings } from "@notesnook/intl";
-import { desktop } from "../../common/desktop-bridge";
-import { TaskManager } from "../../common/task-manager";
+import {
+  APP_NAME,
+  HELP_URL,
+  LICENSE_URL,
+  PRIVACY_URL,
+  SOURCE_URL,
+  SUPPORT_EMAIL,
+  TERMS_URL,
+  UPSTREAM_URL
+} from "../../common/brand";
 import { useStore as useSettingStore } from "../../stores/setting-store";
 
 export const AboutSettings: SettingsGroup[] = [
@@ -86,76 +93,6 @@ export const AboutSettings: SettingsGroup[] = [
         }
       },
       {
-        key: "release-track",
-        title: strings.releaseTrack(),
-        description: strings.releaseTrackDesc(),
-        isHidden: () =>
-          useSettingStore.getState().isFlatpak ||
-          useSettingStore.getState().isSnap ||
-          useSettingStore.getState().isPortable,
-        components: [
-          {
-            type: "dropdown",
-            options: [
-              {
-                title: strings.stable(),
-                value: "stable"
-              },
-              {
-                title: strings.beta(),
-                value: "beta"
-              }
-            ],
-            selectedOption: async () => {
-              if (IS_DESKTOP_APP)
-                return (
-                  (await desktop?.updater.releaseTrack.query()) || "stable"
-                );
-
-              return (
-                document.cookie
-                  .split("; ")
-                  .find((row) => row.startsWith("release-track="))
-                  ?.split("=")[1] || "stable"
-              );
-            },
-            async onSelectionChanged(value) {
-              if (IS_DESKTOP_APP) {
-                return await desktop?.updater.changeReleaseTrack.mutate({
-                  track: value
-                });
-              }
-              const registration =
-                await navigator.serviceWorker.getRegistration();
-              if (!registration) return;
-              const worker =
-                registration.active ||
-                registration.waiting ||
-                registration.installing;
-              if (!worker) return;
-              if (worker.state === "activated") {
-                await switchReleaseTrack(value);
-              } else {
-                await TaskManager.startTask({
-                  type: "modal",
-                  title: strings.changingReleaseTrack(),
-                  subtitle: strings.changingReleaseTrackWait(),
-                  action: () =>
-                    new Promise<void>((resolve) => {
-                      worker.onstatechange = async function () {
-                        if (this.state === "activated") {
-                          await switchReleaseTrack(value);
-                          resolve();
-                        }
-                      };
-                    })
-                });
-              }
-            }
-          }
-        ]
-      },
-      {
         key: "source-code",
         title: strings.sourceCode(),
         description: strings.sourceCodeDescription(),
@@ -163,114 +100,9 @@ export const AboutSettings: SettingsGroup[] = [
           {
             type: "button",
             action: () => {
-              window.open(
-                "https://github.com/streetwriters/notesnook",
-                "_blank"
-              );
+              window.open(SOURCE_URL || UPSTREAM_URL, "_blank");
             },
             title: strings.viewSourceCode(),
-            variant: "secondary"
-          }
-        ]
-      },
-      {
-        key: "roadmap",
-        title: strings.roadmap(),
-        description: strings.roadmapDesc(),
-        components: [
-          {
-            type: "button",
-            action: () =>
-              void window.open("https://notesnook.com/roadmap", "_blank"),
-            title: strings.checkRoadmap(),
-            variant: "secondary"
-          }
-        ]
-      },
-      {
-        key: "available-on-mobile",
-        title: isMacStoreApp()
-          ? strings.availableOnIOS()
-          : strings.availableOnIOSAndAndroid(),
-        description: isMacStoreApp()
-          ? strings.availableOnIOSDescription()
-          : strings.availableOnIOSAndAndroidDescription(),
-        components: [
-          {
-            type: "button",
-            action: () =>
-              void window.open(
-                isMacStoreApp()
-                  ? "https://apps.apple.com/us/app/notesnook-take-private-notes/id1544027013"
-                  : "https://notesnook.com/downloads",
-                "_blank"
-              ),
-            title: strings.network.download(),
-            variant: "secondary"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    key: "community",
-    section: "about",
-    header: strings.community(),
-    settings: [
-      {
-        key: "telegram",
-        title: strings.joinTelegram(),
-        description: strings.joinTelegramDesc(),
-        components: [
-          {
-            type: "button",
-            action: () => void window.open("https://t.me/notesnook", "_blank"),
-            title: strings.joinTelegram(),
-            variant: "secondary"
-          }
-        ]
-      },
-      {
-        key: "mastodon",
-        title: strings.joinMastodon(),
-        description: strings.joinMastodonDesc(),
-        components: [
-          {
-            type: "button",
-            action: () =>
-              void window.open("https://fosstodon.org/@notesnook", "_blank"),
-            title: strings.follow(),
-            variant: "secondary"
-          }
-        ]
-      },
-      {
-        key: "twitter",
-        title: strings.followOnX(),
-        description: strings.followOnXDesc(),
-        components: [
-          {
-            type: "button",
-            action: () =>
-              void window.open("https://twitter.com/notesnook", "_blank"),
-            title: strings.follow(),
-            variant: "secondary"
-          }
-        ]
-      },
-      {
-        key: "discord",
-        title: strings.joinDiscord(),
-        description: strings.joinDiscordDesc(),
-        components: [
-          {
-            type: "button",
-            action: () =>
-              void window.open(
-                "https://discord.com/invite/zQBK97EE22",
-                "_blank"
-              ),
-            title: strings.joinCommunity(),
             variant: "secondary"
           }
         ]
@@ -287,13 +119,14 @@ export const LegalSettings: SettingsGroup[] = [
     settings: [
       {
         key: "privacy-policy",
+        isHidden: () => !PRIVACY_URL,
         title: strings.privacyPolicy(),
         description: strings.privacyPolicyDesc(),
         components: [
           {
             type: "button",
             action: () =>
-              void window.open("https://notesnook.com/privacy", "_blank"),
+              void window.open(PRIVACY_URL, "_blank"),
             title: strings.open(),
             variant: "secondary"
           }
@@ -301,13 +134,27 @@ export const LegalSettings: SettingsGroup[] = [
       },
       {
         key: "tos",
+        isHidden: () => !TERMS_URL,
         title: strings.tos(),
         description: strings.tosDesc(),
         components: [
           {
             type: "button",
             action: () =>
-              void window.open("https://notesnook.com/terms", "_blank"),
+              void window.open(TERMS_URL, "_blank"),
+            title: strings.open(),
+            variant: "secondary"
+          }
+        ]
+      },
+      {
+        key: "credits",
+        title: "Notesnook",
+        description: `${APP_NAME} is a modified version of Notesnook by Streetwriters (Private) Limited, used under the GPL-3.0 license. It is not affiliated with or endorsed by them.`,
+        components: [
+          {
+            type: "button",
+            action: () => void window.open(UPSTREAM_URL, "_blank"),
             title: strings.open(),
             variant: "secondary"
           }
@@ -322,7 +169,7 @@ export const LegalSettings: SettingsGroup[] = [
             type: "button",
             action: () =>
               void window.open(
-                "https://github.com/streetwriters/notesnook/blob/master/LICENSE",
+                LICENSE_URL,
                 "_blank"
               ),
             title: strings.open(),
@@ -355,13 +202,14 @@ export const SupportSettings: SettingsGroup[] = [
       },
       {
         key: "email-us",
+        isHidden: () => !SUPPORT_EMAIL,
         title: strings.emailSupport(),
         description: strings.emailSupportDesc(),
         components: [
           {
             type: "button",
             action: async () => {
-              await navigator.clipboard.writeText("support@streetwriters.co");
+              await navigator.clipboard.writeText(SUPPORT_EMAIL || "");
               showToast("info", strings.copied());
             },
             title: strings.copy(),
@@ -370,7 +218,7 @@ export const SupportSettings: SettingsGroup[] = [
           {
             type: "button",
             action: () => {
-              window.open("mailto:support@streetwriters.co", "_blank");
+              window.open(`mailto:${SUPPORT_EMAIL}`, "_blank");
             },
             title: strings.send(),
             variant: "secondary"
@@ -379,13 +227,14 @@ export const SupportSettings: SettingsGroup[] = [
       },
       {
         key: "docs",
+        isHidden: () => !HELP_URL,
         title: strings.documentation(),
         description: strings.documentationDesc(),
         components: [
           {
             type: "button",
             action: () =>
-              void window.open("https://notesnook.com/help/", "_blank"),
+              void window.open(HELP_URL, "_blank"),
             title: strings.open(),
             variant: "secondary"
           }
@@ -420,12 +269,3 @@ export const SupportSettings: SettingsGroup[] = [
     ]
   }
 ];
-
-async function switchReleaseTrack(track: string) {
-  const registration = await navigator.serviceWorker.getRegistration();
-  if (!registration) return;
-  await registration.unregister();
-  for (const key of await caches.keys()) await caches.delete(key);
-  document.cookie = `release-track=${track}; Secure; Path=/; max-age=2147483647`;
-  window.location.reload();
-}

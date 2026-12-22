@@ -51,7 +51,7 @@ import {
   useIsFeatureAvailable,
   usePromise
 } from "@notesnook/common";
-import PaywallSheet from "../../components/sheets/paywall";
+import { showLimitNotice } from "../../utils/limit-notice";
 import { useNavigationFocus } from "../../hooks/use-navigation-focus";
 import { Pressable } from "../../components/ui/pressable";
 import { TimeSince } from "../../components/ui/time-since";
@@ -189,7 +189,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
         positiveText: strings.upgrade(),
         negativeText: strings.cancel(),
         positivePress: async () => {
-          PaywallSheet.present(activeReminderFeature);
+          showLimitNotice(activeReminderFeature);
         },
         onClose: () => {
           props.navigation.navigate("FluidPanelsView" as any);
@@ -282,7 +282,8 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
         });
       }
 
-      const hasPermission = await Notifications.checkAndRequestPermissions(true);
+      const hasPermission =
+        await Notifications.checkAndRequestPermissions(true);
       if (hasPermission) {
         Notifications.scheduleNotification(_reminder as Reminder);
       }
@@ -397,7 +398,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                     recurringReminderFeature &&
                     !recurringReminderFeature?.isAllowed
                   ) {
-                    PaywallSheet.present(recurringReminderFeature);
+                    showLimitNotice(recurringReminderFeature);
                     return;
                   }
 
@@ -433,9 +434,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                 style={{
                   flexDirection: "row",
                   marginBottom:
-                    recurringMode === "day" || recurringMode === "year"
-                      ? 0
-                      : 12
+                    recurringMode === "day" || recurringMode === "year" ? 0 : 12
                 }}
                 horizontal
                 showsHorizontalScrollIndicator={false}

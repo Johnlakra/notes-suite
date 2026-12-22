@@ -492,25 +492,25 @@ async function getChannelId(id: "silent" | "vibrate" | "urgent" | "default") {
   switch (id) {
     case "default":
       return await notifee.createChannel({
-        id: "com.streetwriters.notesnook",
+        id: "com.likhta.notes",
         name: "Default",
         vibration: false
       });
     case "silent":
       return await notifee.createChannel({
-        id: "com.streetwriters.notesnook.silent",
+        id: "com.likhta.notes.silent",
         name: "Silent",
         vibration: false
       });
     case "vibrate":
       return await notifee.createChannel({
-        id: "com.streetwriters.notesnook.silent",
+        id: "com.likhta.notes.silent",
         name: "Vibrate",
         vibration: true
       });
     case "urgent":
       return await notifee.createChannel({
-        id: "com.streetwriters.notesnook.urgent",
+        id: "com.likhta.notes.urgent",
         name: "Urgent",
         description:
           "This channel is used to show notifications with sound & vibration.",
@@ -652,7 +652,9 @@ async function hasPermission(): Promise<boolean> {
       permissionStatus.android.alarm === 1
     );
   }
-  return permissionStatus.authorizationStatus === AuthorizationStatus.AUTHORIZED;
+  return (
+    permissionStatus.authorizationStatus === AuthorizationStatus.AUTHORIZED
+  );
 }
 
 async function checkAndRequestPermissions(

@@ -22,12 +22,11 @@ import BaseStore from "./index";
 import Config from "../utils/config";
 import { desktop } from "../common/desktop-bridge";
 import {
-  THEME_COMPATIBILITY_VERSION,
   ThemeDark,
   ThemeDefinition,
   ThemeLight
 } from "@notesnook/theme";
-import { ThemesRouter } from "../common/themes-router";
+import { getThemeUpdate } from "../common/themes-router";
 
 type ColorScheme = "dark" | "light";
 class ThemeStore extends BaseStore<ThemeStore> {
@@ -110,15 +109,8 @@ function getTheme(colorScheme: ColorScheme) {
 }
 
 async function updateTheme(theme: ThemeDefinition) {
-  const { id, version } = theme;
   try {
-    const updatedTheme = await ThemesRouter.updateTheme.query({
-      compatibilityVersion: THEME_COMPATIBILITY_VERSION,
-      id,
-      version
-    });
-    if (!updatedTheme) return theme;
-    return updatedTheme;
+    return (await getThemeUpdate(theme)) || theme;
   } catch (e) {
     return theme;
   }

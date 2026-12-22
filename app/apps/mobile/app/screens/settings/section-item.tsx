@@ -28,7 +28,7 @@ import { ActivityIndicator, TextInput, View } from "react-native";
 import { FeatureResult, useIsFeatureAvailable } from "@notesnook/common";
 //@ts-ignore
 import ToggleSwitch from "toggle-switch-react-native";
-import PaywallSheet from "../../components/sheets/paywall";
+import { showLimitNotice } from "../../utils/limit-notice";
 import AppIcon from "../../components/ui/AppIcon";
 import { IconButton } from "../../components/ui/icon-button";
 import Input from "../../components/ui/input";
@@ -131,7 +131,7 @@ const _SectionItem = ({ item }: { item: SettingSection }) => {
   const checkIsFeatureAvailable = React.useCallback(() => {
     if (!isFeatureAvailable) return false;
     if (isFeatureAvailable && !isFeatureAvailable?.isAllowed) {
-      PaywallSheet.present(isFeatureAvailable);
+      showLimitNotice(isFeatureAvailable);
       return false;
     }
 

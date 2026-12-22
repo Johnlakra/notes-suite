@@ -25,7 +25,7 @@ import {
   isFeatureSupported
 } from "./utils/feature-check";
 import { initializeLogger, logger } from "./utils/logger";
-import { shouldShowWrapped } from "./utils/should-show-wrapped";
+import { APP_NAME } from "./common/brand";
 
 type Route<TProps = null> = {
   component: () => Promise<{
@@ -53,19 +53,6 @@ export type Routes = keyof typeof routes;
 // | "default";
 
 const routes = {
-  "/plans": {
-    component: () => import("./views/plans")
-  },
-  "/wrapped": {
-    component: () => import("./views/wrapped")
-  },
-  "/checkout": {
-    component: () => import("./views/checkout")
-  },
-  "/payments": {
-    component: () => import("./views/payments"),
-    props: {}
-  },
   "/account/recovery": {
     component: () => import("./views/recovery"),
     props: { route: "methods" }
@@ -106,7 +93,6 @@ const routes = {
 } as const;
 
 const sessionExpiryExceptions: Routes[] = [
-  "/payments",
   "/recover",
   "/account/recovery",
   "/sessionexpired",
@@ -128,12 +114,6 @@ function getRoute(): RouteWithPath<AuthProps> | RouteWithPath {
   const route = (
     routes[path] ? { route: routes[path], path } : null
   ) as RouteWithPath<AuthProps> | null;
-
-  if (route?.path === "/wrapped" && !shouldShowWrapped())
-    return {
-      route: routes.default,
-      path: "default"
-    };
 
   return signup || sessionExpired || route || fallback;
 }
@@ -171,7 +151,7 @@ function isSessionExpired(path: Routes): RouteWithPath<AuthProps> | null {
 
 function checkPrerequisites() {
   if (!window.isSecureContext)
-    throw new Error("Please run Notesnook in a secure (https) context.");
+    throw new Error(`Please run ${APP_NAME} in a secure (https) context.`);
   if (!navigator.locks)
     throw new Error("Your browser does not support the Web Locks API.");
   if (!crypto.subtle)

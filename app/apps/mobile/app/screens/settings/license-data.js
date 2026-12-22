@@ -159,12 +159,6 @@ export const LICENSES = [
     link: "https://github.com/Onibenjo/react-native-html-to-pdf"
   },
   {
-    name: "react-native-iap",
-    licenseType: "MIT",
-    author: "dooboolab",
-    link: "https://github.com/dooboolab/react-native-iap"
-  },
-  {
     name: "react-native-keychain",
     licenseType: "MIT",
     author: "Joel Arvidsson joel@oblador.se",
@@ -371,12 +365,6 @@ export const LICENSES = [
     licenseType: "MIT",
     author: "ammarahm-ed",
     link: "https://github.com/ammarahm-ed/react-native-actions-sheet"
-  },
-  {
-    name: "react-native-check-version",
-    licenseType: "MIT",
-    author: "Flexible Agency <info@flexible.agency>",
-    link: "n/a"
   },
   {
     name: "react-native-drax",

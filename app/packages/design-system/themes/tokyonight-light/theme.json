@@ -1,0 +1,117 @@
+{
+  "$schema": "https://raw.githubusercontent.com/streetwriters/notesnook-themes/main/schemas/v1.schema.json",
+  "name": "Tokyonight Light",
+  "id": "tokyonight-light",
+  "version": 3.1,
+  "license": "GPL-3.0-or-later",
+  "description": "Tokyonight light theme for Notesnook app",
+  "colorScheme": "light",
+  "compatibilityVersion": 1,
+  "authors": [
+    {
+      "name": "Andres M",
+      "email": "andresmessina@proton.me",
+      "url": "https://mastodon.social/@aureliuspublius"
+    }
+  ],
+  "scopes": {
+    "base": {
+      "primary": {
+        "accent": "#191a26",
+        "paragraph": "#191A26",
+        "background": "#D8DAE6",
+        "border": "#191A26",
+        "heading": "#191A26",
+        "icon": "#191A26",
+        "separator": "#191A26",
+        "placeholder": "#191A26",
+        "hover": "#c8cff1",
+        "backdrop": "#0000001a",
+        "accentForeground": "#ffffff"
+      },
+      "secondary": {
+        "accent": "#191a26",
+        "paragraph": "#191A26",
+        "background": "#D8DAE6",
+        "border": "#191a26",
+        "heading": "#191a26",
+        "icon": "#191a26",
+        "separator": "#191a26",
+        "placeholder": "#191a26",
+        "hover": "#c8cff1",
+        "backdrop": "#0000001a",
+        "accentForeground": "#ffffff"
+      },
+      "disabled": {
+        "accent": "#191a26",
+        "paragraph": "#191A26",
+        "background": "#D8DAE6",
+        "border": "#191a26",
+        "heading": "#191a26",
+        "icon": "#191a26",
+        "separator": "#191a26",
+        "placeholder": "#191a26",
+        "hover": "#c8cff1",
+        "backdrop": "#0000001a",
+        "accentForeground": "#ffffff"
+      },
+      "selected": {
+        "accent": "#191a26",
+        "paragraph": "#191a26",
+        "background": "#C0C8F4",
+        "border": "#191a26",
+        "heading": "#212121",
+        "icon": "#9141ac",
+        "separator": "#E8E8E8",
+        "placeholder": "#191a26",
+        "hover": "#00000010",
+        "backdrop": "#0000001a",
+        "accentForeground": "#ffffff"
+      },
+      "error": {
+        "accent": "#191a26",
+        "paragraph": "#f54b42",
+        "background": "#dfe0e5",
+        "border": "#E8E8E8",
+        "heading": "#f54b42",
+        "icon": "#ed333b",
+        "separator": "#E8E8E8",
+        "placeholder": "#191a26",
+        "hover": "#00000010",
+        "backdrop": "#0000001a",
+        "accentForeground": "#ffffff"
+      },
+      "success": {
+        "accent": "#191a26",
+        "paragraph": "#191a26",
+        "background": "#dfe0e5",
+        "border": "#191a26",
+        "heading": "#191a26",
+        "icon": "#191a26",
+        "separator": "#191a26",
+        "placeholder": "#191a26",
+        "hover": "#00000010",
+        "backdrop": "#0000001a",
+        "accentForeground": "#ffffff"
+      }
+    },
+    "statusBar": {
+      "primary": {
+        "background": "#D8DAE6"
+      },
+      "secondary": {
+        "background": "#D8DAE6"
+      }
+    },
+    "list": {
+      "selected": {
+        "background": "#c0c8f4"
+      }
+    },
+    "navigationMenu": {
+      "primary": {
+        "background": "#D8DAE6"
+      }
+    }
+  }
+}

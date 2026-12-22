@@ -18,6 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { strings } from "@notesnook/intl";
+import { PRIVACY_URL, TERMS_URL } from "../../common/brand";
 import { useThemeColors } from "@notesnook/theme";
 import { RouteProp, useRoute } from "@react-navigation/native";
 import React, { useRef, useState } from "react";
@@ -44,7 +45,6 @@ import Paragraph from "../ui/typography/paragraph";
 import { AuthHeader } from "./header";
 import { SignupContext } from "./signup-context";
 import { RouteParams } from "../../stores/use-navigation-store";
-import SettingsService from "../../services/settings";
 import AppIcon from "../ui/AppIcon";
 
 const SignupSteps = {
@@ -96,13 +96,7 @@ export const Signup = ({
       setLastSynced(await db.lastSynced());
       clearMessage();
       setEmailVerifyMessage();
-      if (!SettingsService.getProperty("serverUrls")) {
-        Navigation.navigate("PayWall", {
-          canGoBack: false,
-          state: route.params.state,
-          context: "signup"
-        });
-      }
+      Navigation.navigate("FluidPanelsView");
       return true;
     } catch (e) {
       setCurrentStep(SignupSteps.signup);
@@ -350,35 +344,39 @@ export const Signup = ({
                   size={AppFontSize.xxs}
                   color={colors.secondary.paragraph}
                 >
-                  {strings.signupAgreement[0]()}
-                  <Paragraph
-                    size={AppFontSize.xxs}
-                    onPress={() => {
-                      openLinkInBrowser("https://notesnook.com/tos");
-                    }}
-                    style={{
-                      textDecorationLine: "underline"
-                    }}
-                    color={colors.primary.accent}
-                  >
-                    {" "}
-                    {strings.signupAgreement[1]()}
-                  </Paragraph>{" "}
-                  {strings.signupAgreement[2]()}
-                  <Paragraph
-                    size={AppFontSize.xxs}
-                    onPress={() => {
-                      openLinkInBrowser("https://notesnook.com/privacy");
-                    }}
-                    style={{
-                      textDecorationLine: "underline"
-                    }}
-                    color={colors.primary.accent}
-                  >
-                    {" "}
-                    {strings.signupAgreement[3]()}
-                  </Paragraph>{" "}
-                  {strings.signupAgreement[4]()}
+                  {TERMS_URL && PRIVACY_URL ? (
+                    <>
+                      {strings.signupAgreement[0]()}
+                      <Paragraph
+                        size={AppFontSize.xxs}
+                        onPress={() => {
+                          openLinkInBrowser(TERMS_URL!);
+                        }}
+                        style={{
+                          textDecorationLine: "underline"
+                        }}
+                        color={colors.primary.accent}
+                      >
+                        {" "}
+                        {strings.signupAgreement[1]()}
+                      </Paragraph>{" "}
+                      {strings.signupAgreement[2]()}
+                      <Paragraph
+                        size={AppFontSize.xxs}
+                        onPress={() => {
+                          openLinkInBrowser(PRIVACY_URL!);
+                        }}
+                        style={{
+                          textDecorationLine: "underline"
+                        }}
+                        color={colors.primary.accent}
+                      >
+                        {" "}
+                        {strings.signupAgreement[3]()}
+                      </Paragraph>{" "}
+                      {strings.signupAgreement[4]()}
+                    </>
+                  ) : null}
                 </Paragraph>
               </View>
             </View>

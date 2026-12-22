@@ -52,7 +52,7 @@ async function initializeLogger() {
     },
     false
   );
-  logger = _logger.scope("notesnook-web");
+  logger = _logger.scope("likhta-web");
 }
 
 async function downloadLogs() {
@@ -77,7 +77,7 @@ async function downloadLogs() {
     }
   })
     .pipeThrough(createZipStream())
-    .pipeTo(await createWriteStream("notesnook-logs.zip"));
+    .pipeTo(await createWriteStream("likhta-logs.zip"));
 }
 
 async function clearLogs() {

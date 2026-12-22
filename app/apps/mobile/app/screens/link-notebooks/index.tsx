@@ -49,7 +49,7 @@ import {
   sendItemUpdateEvent,
   ToastManager
 } from "../../services/event-manager";
-import PaywallSheet from "../../components/sheets/paywall";
+import { showLimitNotice } from "../../utils/limit-notice";
 
 const {
   useNotebookExpandedStore,
@@ -220,11 +220,11 @@ const LinkNotebooks = (props: NavigationProps<"LinkNotebooks">) => {
         rightButton={
           hasSelection
             ? {
-              name: "restore",
-              onPress: () => {
-                updateInitialSelectionState(noteIds);
+                name: "restore",
+                onPress: () => {
+                  updateInitialSelectionState(noteIds);
+                }
               }
-            }
             : undefined
         }
       />
@@ -264,7 +264,7 @@ const LinkNotebooks = (props: NavigationProps<"LinkNotebooks">) => {
                       actionText: strings.upgrade(),
                       func: () => {
                         ToastManager.hide();
-                        PaywallSheet.present(notebooksFeature);
+                        showLimitNotice(notebooksFeature);
                       }
                     });
                     return;
@@ -430,7 +430,7 @@ const NotebookItemWrapper = React.memo(
                 actionText: strings.upgrade(),
                 func: () => {
                   ToastManager.hide();
-                  PaywallSheet.present(notebooksFeature);
+                  showLimitNotice(notebooksFeature);
                 }
               });
               return;

@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { Flex, Link, Text } from "@theme-ui/components";
+import { Flex, Text } from "@theme-ui/components";
 import Field from "../components/field";
 import Dialog from "../components/dialog";
 import { useState } from "react";
@@ -31,7 +31,6 @@ import { ConfirmDialog } from "./confirm";
 import { BaseDialogProps, DialogManager } from "../common/dialog-manager";
 import { strings } from "@notesnook/intl";
 import { getDeviceInfo } from "../utils/platform";
-import { getSubscriptionInfo } from "./settings/components/user-profile";
 
 type IssueDialogProps = BaseDialogProps<boolean>;
 export const IssueDialog = DialogManager.register(function IssueDialog(
@@ -129,33 +128,8 @@ export const IssueDialog = DialogManager.register(function IssueDialog(
             }
           }}
         />
-        <Text
-          variant="error"
-          bg={"var(--background-error)"}
-          mt={1}
-          p={1}
-          sx={{ borderRadius: "default" }}
-        >
-          {strings.issueNotice[0]()}{" "}
-          <Link
-            href="https://github.com/streetwriters/notesnook/issues"
-            title="github.com/streetwriters/notesnook/issues"
-            target="_blank"
-          >
-            github.com/streetwriters/notesnook/issues
-          </Link>
-          {strings.issueNotice[1]()}{" "}
-          <Link
-            href="https://discord.gg/zQBK97EE22"
-            title={strings.issueNotice[2]()}
-            target="_blank"
-          >
-            {strings.issueNotice[2]()}
-          </Link>
-          /
-        </Text>
         <Text variant="subBody" mt={1}>
-          {getDeviceInfo([`Plan: ${getSubscriptionInfo().title}`])
+          {getDeviceInfo()
             .split("\n")
             .map((t) => (
               <>
@@ -204,9 +178,7 @@ function showIssueReportedDialog(response: IssueReportResponse) {
 }
 
 const BODY_TEMPLATE = (body: string) => {
-  const info = `**Device information:**\n${getDeviceInfo([
-    `Plan: ${getSubscriptionInfo().title}`
-  ])}`;
+  const info = `**Device information:**\n${getDeviceInfo()}`;
   if (!body) return info;
   return `${body}\n\n${info}`;
 };

@@ -17,23 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-export async function getChangelog(tag: string) {
-  try {
-    if (!tag) return "No changelog found.";
-
-    const url = `https://api.github.com/repos/streetwriters/notesnook/releases/tags/v${tag}`;
-    const response = await fetch(url, {
-      headers: { Accept: "application/json" }
-    });
-    if (!response.ok) return "No changelog found.";
-
-    const release = await response.json();
-    if (!release || !release.body) return "No changelog found.";
-
-    const { body } = release;
-    return body;
-  } catch (e) {
-    console.error(e);
-    return "No changelog found.";
-  }
+/** Release notes to show before an update. None are published yet. */
+export async function getChangelog(_version: string) {
+  return "No changelog found.";
 }

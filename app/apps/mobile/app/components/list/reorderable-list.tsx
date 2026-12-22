@@ -31,7 +31,7 @@ import { AppFontSize } from "../../utils/size";
 import { useSideBarDraggingStore } from "../side-menu/dragging-store";
 import { IconButton } from "../ui/icon-button";
 import { useIsFeatureAvailable } from "@notesnook/common";
-import PaywallSheet from "../sheets/paywall";
+import { showLimitNotice } from "../../utils/limit-notice";
 import { strings } from "@notesnook/intl";
 import { ToastManager } from "../../services/event-manager";
 
@@ -175,7 +175,7 @@ function ReorderableList<T extends { id: string }>({
               message: customizableSidebarFeature?.error,
               type: "info",
               actionText: strings.upgrade(),
-              func: () => PaywallSheet.present(customizableSidebarFeature)
+              func: () => showLimitNotice(customizableSidebarFeature)
             });
             return;
           }
@@ -195,7 +195,7 @@ function ReorderableList<T extends { id: string }>({
               message: customizableSidebarFeature.error,
               type: "info",
               actionText: strings.upgrade(),
-              func: () => PaywallSheet.present(customizableSidebarFeature)
+              func: () => showLimitNotice(customizableSidebarFeature)
             });
             return;
           }

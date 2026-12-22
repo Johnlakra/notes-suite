@@ -55,13 +55,6 @@ export type AppLockRouteParams = {
 export type AuthParams = {
   mode: number;
   context?: "intro";
-  state?: BillingState;
-};
-
-export type BillingState = {
-  productId?: string;
-  planId?: string;
-  billingType?: "annual" | "monthly";
 };
 
 export interface RouteParams extends ParamListBase {
@@ -124,12 +117,6 @@ export interface RouteParams extends ParamListBase {
     onAdd?: () => void;
   };
   Intro: GenericRouteParam;
-  PayWall: {
-    canGoBack?: boolean;
-    context: "signup" | "logged-in" | "logged-out" | "subscribed";
-    state?: BillingState;
-  };
-  Wrapped: GenericRouteParam;
 }
 
 export type RouteName = keyof RouteParams;

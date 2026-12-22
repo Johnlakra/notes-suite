@@ -70,7 +70,11 @@ export const useLogin = (
 
           if (mfaInfo) {
             TwoFactorVerification.present(
-              async (mfa: any, callback: (success: boolean) => void, onerror: (e: Error) => void) => {
+              async (
+                mfa: any,
+                callback: (success: boolean) => void,
+                onerror: (e: Error) => void
+              ) => {
                 try {
                   const success = await db.user.authenticateMultiFactorCode(
                     mfa.code,
@@ -108,7 +112,9 @@ export const useLogin = (
               }
             );
           } else {
-            finishWithError(new Error(strings.unableToSend2faCode()));
+            // No two-step login on this account: only the password is left.
+            setStep(LoginSteps.passwordAuth);
+            setTimeout(() => passwordInputRef.current?.focus(), 500);
           }
           break;
         }

@@ -17,6 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { HELP_URL, SUPPORT_EMAIL } from "../../../common/brand";
 import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
 import { useNetInfo } from "@react-native-community/netinfo";
@@ -114,8 +115,8 @@ export const UserSheet = () => {
                           progress ? `(${progress.current})` : ""
                         }`
                       : lastSyncStatus === SyncStatus.Failed
-                      ? strings.syncFailed()
-                      : strings.synced()}{" "}
+                        ? strings.syncFailed()
+                        : strings.synced()}{" "}
                     {!syncing ? (
                       <TimeSince
                         style={{
@@ -139,8 +140,8 @@ export const UserSheet = () => {
                     !user || lastSyncStatus === SyncStatus.Failed
                       ? colors.error.icon
                       : isOffline
-                      ? colors.static.orange
-                      : colors.success.icon
+                        ? colors.static.orange
+                        : colors.success.icon
                   }
                 />
               </Paragraph>
@@ -292,22 +293,24 @@ export const UserSheet = () => {
             title: strings.emailSupport(),
             icon: "email",
             onPress: () => {
-              Clipboard.setString("support@streetwriters.co");
+              Clipboard.setString(SUPPORT_EMAIL!);
               ToastManager.show({
                 heading: strings.emailCopied(),
                 type: "success",
                 icon: "content-copy"
               });
               setTimeout(() => {
-                Linking.openURL("mailto:support@streetwriters.co");
+                Linking.openURL(`mailto:${SUPPORT_EMAIL}`);
               }, 1000);
-            }
+            },
+            hidden: !SUPPORT_EMAIL
           },
           {
             title: strings.documentation(),
             onPress: async () => {
-              Linking.openURL("https://docs.notesnook.com");
+              Linking.openURL(HELP_URL!);
             },
+            hidden: !HELP_URL,
             icon: "file-document"
           },
           {

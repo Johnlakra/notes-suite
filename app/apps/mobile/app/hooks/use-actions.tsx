@@ -42,7 +42,7 @@ import { presentDialog } from "../components/dialog/functions";
 import NoteHistory from "../components/note-history";
 import { AddNotebookSheet } from "../components/sheets/add-notebook";
 import ExportNotesSheet from "../components/sheets/export-notes";
-import PaywallSheet from "../components/sheets/paywall";
+import { showLimitNotice } from "../utils/limit-notice";
 import PublishNoteSheet from "../components/sheets/publish-note";
 import { ReferencesList } from "../components/sheets/references";
 import { useSideBarDraggingStore } from "../components/side-menu/dragging-store";
@@ -158,7 +158,7 @@ export const getDefaultDragAction = (): Action => ({
         context: "local",
         actionText: strings.upgrade(),
         func: () => {
-          PaywallSheet.present(feature);
+          showLimitNotice(feature);
         }
       });
       return;
@@ -318,7 +318,7 @@ export const useActions = ({
             context: "local",
             actionText: strings.upgrade(),
             func: () => {
-              PaywallSheet.present(features?.shortcuts);
+              showLimitNotice(features?.shortcuts);
             }
           });
           return;
@@ -586,7 +586,7 @@ export const useActions = ({
                 context: "local",
                 actionText: strings.upgrade(),
                 func: () => {
-                  PaywallSheet.present(features.defaultNotebookAndTag);
+                  showLimitNotice(features.defaultNotebookAndTag);
                 }
               });
               return;
@@ -618,7 +618,7 @@ export const useActions = ({
               actionText: strings.upgrade(),
               func: () => {
                 ToastManager.hide();
-                PaywallSheet.present(features.notebooks);
+                showLimitNotice(features.notebooks);
               }
             });
             return;
@@ -659,7 +659,7 @@ export const useActions = ({
                 context: "local",
                 actionText: strings.upgrade(),
                 func: () => {
-                  PaywallSheet.present(features.defaultNotebookAndTag);
+                  showLimitNotice(features.defaultNotebookAndTag);
                 }
               });
               return;
@@ -734,7 +734,7 @@ export const useActions = ({
             context: "local",
             actionText: strings.upgrade(),
             func: () => {
-              PaywallSheet.present(features?.customHomepage);
+              showLimitNotice(features?.customHomepage);
             }
           });
           return;
@@ -745,9 +745,9 @@ export const useActions = ({
           isHomepage
             ? undefined
             : {
-              id: item.id,
-              type: item.type
-            }
+                id: item.id,
+                type: item.type
+              }
         );
       }
     });
@@ -834,7 +834,7 @@ export const useActions = ({
           actionText: strings.upgrade(),
           context: "local",
           func: () => {
-            PaywallSheet.present(features?.pinNoteInNotification);
+            showLimitNotice(features?.pinNoteInNotification);
           }
         });
         return;
@@ -1083,7 +1083,7 @@ export const useActions = ({
                   message: features.activeReminders.error,
                   actionText: strings.upgrade(),
                   func: () => {
-                    PaywallSheet.present(features.activeReminders);
+                    showLimitNotice(features.activeReminders);
                   }
                 });
               }
@@ -1223,7 +1223,7 @@ export const useActions = ({
                 actionText: strings.upgrade(),
                 context: "local",
                 func: () => {
-                  PaywallSheet.present(features?.expiringNotes);
+                  showLimitNotice(features?.expiringNotes);
                 }
               });
               return;
@@ -1303,7 +1303,7 @@ export const useActions = ({
             actionText: strings.upgrade(),
             context: "local",
             func: () => {
-              PaywallSheet.present(features?.androidLauncherShortcuts);
+              showLimitNotice(features?.androidLauncherShortcuts);
             }
           });
           return;

@@ -1,0 +1,9 @@
+{
+  "name": "@notes-suite/design-system",
+  "version": "0.1.0",
+  "description": "Themes, design tokens and fonts.",
+  "license": "GPL-3.0-or-later",
+  "private": true,
+  "files": ["themes", "tokens", "fonts", "schema", "docs", "README.md"],
+  "scripts": { "build": "node scripts/build-tokens.mjs && node scripts/build-docs.mjs" }
+}

@@ -113,14 +113,12 @@ import { CREATE_BUTTON_MAP } from "../../common";
 import { useStore as useNotebookStore } from "../../stores/notebook-store";
 import { useStore as useTagStore } from "../../stores/tag-store";
 import { showSortMenu } from "../group-header";
-import { BuyDialog } from "../../dialogs/buy-dialog";
 import {
   FeatureResult,
   isFeatureAvailable,
   useIsFeatureAvailable
 } from "@notesnook/common";
-import { isUserSubscribed } from "../../hooks/use-is-user-premium";
-import { shouldShowWrapped } from "../../utils/should-show-wrapped";
+import { APP_NAME, HELP_URL } from "../../common/brand";
 import { writeToClipboard } from "../../utils/clipboard";
 
 type Route = {
@@ -350,7 +348,7 @@ function NavigationMenu({
                 display: "block"
               }}
             >
-              Notesnook
+              {APP_NAME}
             </Text>
           </Flex>
           <Flex sx={{ gap: "small", alignItems: "center" }}>
@@ -475,17 +473,6 @@ function NavigationMenu({
           </FlexScrollContainer>
         </Freeze>
       </Flex>
-      {currentTab.id === "home" && !isCollapsed && shouldShowWrapped() ? (
-        <Button
-          variant="accent"
-          sx={{ m: 2 }}
-          onClick={() => {
-            hardNavigate("/wrapped");
-          }}
-        >
-          {strings.wrappedTitle(new Date().getFullYear())}
-        </Button>
-      ) : null}
     </ScopedThemeProvider>
   );
 }
@@ -865,8 +852,6 @@ function NavigationDropdown() {
     (store) => store.setFollowSystemTheme
   );
 
-  const isSubscribed = useMemo(() => isUserSubscribed(user), [user]);
-
   const notLoggedIn = Boolean(!user || !user.id);
 
   return (
@@ -897,14 +882,6 @@ function NavigationDropdown() {
             },
             {
               type: "button",
-              title: strings.upgradeToPro(),
-              icon: Pro.path,
-              key: "upgrade",
-              onClick: () => BuyDialog.show({}),
-              isHidden: notLoggedIn || isSubscribed
-            },
-            {
-              type: "button",
               title: settings.title,
               key: settings.id,
               icon: settings.icon.path,
@@ -917,8 +894,9 @@ function NavigationDropdown() {
               title: strings.helpAndSupport(),
               icon: Documentation.path,
               key: "help-and-support",
+              isHidden: !HELP_URL,
               onClick: () => {
-                window.open("https://notesnook.com/help/", "_blank");
+                window.open(HELP_URL, "_blank");
               }
             },
             {

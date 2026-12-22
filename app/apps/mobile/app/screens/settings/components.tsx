@@ -48,7 +48,6 @@ import { ServersConfiguration } from "./server-config";
 import SoundPicker from "./sound-picker";
 import ThemeSelector from "./theme-selector";
 import { TitleFormat } from "./title-format";
-import { NotesnookCircle } from "./notesnook-circle";
 import {
   ManageInboxKeys,
   InboxKeysList,
@@ -87,7 +86,6 @@ export const components: { [name: string]: ReactElement } = {
   "sidebar-tab-selector": <SidebarTabPicker />,
   "change-password": <ChangePassword />,
   "change-email": <ChangeEmail />,
-  "notesnook-circle": <NotesnookCircle />,
   "manage-inbox-keys": <ManageInboxKeys />,
   "inbox-keys": <InboxKeysList />,
   "failed-inbox-items": <FailedInboxItems />,

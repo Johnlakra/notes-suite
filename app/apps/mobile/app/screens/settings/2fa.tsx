@@ -64,7 +64,7 @@ import { eCloseSheet } from "../../utils/events";
 import { AppFontSize } from "../../utils/size";
 import { sleep } from "../../utils/time";
 import { DefaultAppStyles } from "../../utils/styles";
-import PaywallSheet from "../../components/sheets/paywall";
+import { showLimitNotice } from "../../utils/limit-notice";
 const getMfaMethods = (): MFAMethod[] => [
   {
     id: "app",
@@ -139,7 +139,7 @@ export const MFAMethodsPickerStep = ({ recovery, onSuccess }: MFAStepProps) => {
                 context: "local",
                 actionText: strings.upgrade(),
                 func: () => {
-                  PaywallSheet.present(featureAvailable);
+                  showLimitNotice(featureAvailable);
                 }
               });
               return;

@@ -1,19 +1,31 @@
-<p align="center">
-<img style="align:center; border-radius: 20px;" src="/resources/screenshots/mobile.jpg" alt="Notesnook mobile screenshot" width="250" />
-</p>
+# Likhta for Android and iOS
 
-<h1 align="center">Notesnook Mobile</h1>
-<h3 align="center">The mobile app is built with React Native for both iOS and Android.</h3>
-<p align="center"><a href="#build-instructions">Build instructions</a> | <a href="#developer-guide">Developer guide</a> | <a href="#running-e2e-tests-detox">E2E tests</a></p>
+The React Native app. It is a modified version of [Notesnook](https://github.com/streetwriters/notesnook)
+(GPL-3.0-or-later) with its own name, one self-hosted server, bundled themes and no paid plans.
 
-<p align="center">
-    <a href="https://play.google.com/store/apps/details?id=com.streetwriters.notesnook">
-    <img alt="Download on Google Play" src="https://play.google.com/intl/en_us/badges/images/badge_new.png" height=43>
-    </a>
-    <a href="https://apps.apple.com/us/app/notesnook-take-private-notes/id1544027013">
-    <img alt="Download on App Store" src="https://user-images.githubusercontent.com/7317008/43209852-4ca39622-904b-11e8-8ce1-cdc3aee76ae9.png" height=43>
-    </a>
-</p>
+## Settings
+
+Edit `.env` before you build (`.env.public` for `npm run release-android`).
+
+| Setting | What it is |
+| --- | --- |
+| `LIKHTA_SERVER_URL` | Address of your [Likhta server](../../../server/README.md). Users can also change it in Settings, Servers. |
+| `LIKHTA_SOURCE_URL` | Where people can get the source code. The license requires this when you distribute the app. |
+| `LIKHTA_PRIVACY_URL`, `LIKHTA_TERMS_URL`, `LIKHTA_HELP_URL`, `LIKHTA_SUPPORT_EMAIL` | Optional links. The app hides any that are empty. |
+
+**Reaching a server on your computer:** a phone cannot open `localhost` on your computer. For an Android emulator
+or a USB phone, run `adb reverse tcp:5264 tcp:5264`. The iOS simulator can use `localhost` directly. Release builds
+only allow plain `http://` for `localhost` and `10.0.2.2` on Android, so use an `https://` address for everything else.
+
+**App ID:** `com.likhta.notes`, with the iOS app group `group.com.likhta.notes`. For an iPhone, choose your own team in
+Xcode under Signing & Capabilities for all three targets. The Android release build is signed with the shared debug
+key; create your own key before you publish.
+
+**Icons and themes:** `npm run icons` redraws every icon from the web app's `favicon.svg`. `npm run themes` copies the
+themes from the web app.
+
+**Links that open the app:** `likhta://app/open_note?id=…`, and the same with `open_notebook`, `open_tag`,
+`open_color`, `open_reminder` and `new_reminder`.
 
 ## Build instructions
 
@@ -37,13 +49,10 @@ To run the app locally, first complete React Native native tooling setup:
 
 > Expo is not used in this project.
 
-Clone the monorepo:
+Open the monorepo:
 
 ```bash
-git clone https://github.com/streetwriters/notesnook.git
-
-# change directory
-cd notesnook
+cd notes-suite/app
 ```
 
 Install dependencies and bootstrap the mobile workspace:

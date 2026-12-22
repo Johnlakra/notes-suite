@@ -37,9 +37,9 @@ interface NotesnookModuleInterface {
   cancelAndFinish: () => void;
   getWidgetId: () => void;
   getIntent: () => {
-    "com.streetwriters.notesnook.OpenNoteId"?: string;
-    "com.streetwriters.notesnook.OpenReminderId"?: string;
-    "com.streetwriters.notesnook.NewReminder"?: string;
+    "com.likhta.notes.OpenNoteId"?: string;
+    "com.likhta.notes.OpenReminderId"?: string;
+    "com.likhta.notes.NewReminder"?: string;
   };
   getWidgetNotes: () => Promise<string[]>;
   hasWidgetNote: (noteId: string) => Promise<boolean>;

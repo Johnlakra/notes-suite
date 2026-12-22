@@ -40,7 +40,7 @@ import { refreshNotesPage } from "../../utils/events";
 import { AppFontSize } from "../../utils/size";
 import { DefaultAppStyles } from "../../utils/styles";
 import ColorPicker from "../dialogs/color-picker";
-import PaywallSheet from "../sheets/paywall";
+import { showLimitNotice } from "../../utils/limit-notice";
 import { Button } from "../ui/button";
 import { Pressable } from "../ui/pressable";
 
@@ -124,7 +124,7 @@ export const ColorTags = ({ item }: { item: Note }) => {
         context: "local",
         actionText: strings.upgrade(),
         func: () => {
-          PaywallSheet.present(colorFeature);
+          showLimitNotice(colorFeature);
           ToastManager.hide();
         }
       });

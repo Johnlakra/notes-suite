@@ -17,23 +17,25 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import {
+  HELP_URL,
+  PRIVACY_URL,
+  SOURCE_URL,
+  SUPPORT_EMAIL,
+  TERMS_URL,
+  UPSTREAM_URL
+} from "../../common/brand";
 import { formatBytes } from "@notesnook/common";
 import {
-  SubscriptionPlan,
-  SubscriptionProvider,
-  SubscriptionStatus,
   User,
   formatDate
 } from "@notesnook/core";
 import { strings } from "@notesnook/intl";
 import notifee from "@notifee/react-native";
 import Clipboard from "@react-native-clipboard/clipboard";
-import dayjs from "dayjs";
 import React from "react";
 import { Appearance, Linking, Platform } from "react-native";
 import { getVersion } from "react-native-device-info";
-import { TextInput } from "react-native-gesture-handler";
-import * as RNIap from "react-native-iap";
 import { DatabaseLogger, db } from "../../common/database";
 import { MMKV } from "../../common/database/mmkv";
 import filesystem from "../../common/filesystem";
@@ -43,11 +45,8 @@ import { endProgress, startProgress } from "../../components/dialogs/progress";
 import ExportNotesSheet from "../../components/sheets/export-notes";
 import { Issue } from "../../components/sheets/github/issue";
 import { Progress } from "../../components/sheets/progress";
-import { Update } from "../../components/sheets/update";
-import {
-  createFormRef,
-  validators
-} from "../../components/ui/input/form-input";
+
+
 import { VaultStatusType, useVaultStatus } from "../../hooks/use-vault-status";
 import { BackgroundSync } from "../../services/background-sync";
 import BackupService from "../../services/backup";
@@ -83,7 +82,6 @@ import { useDragState } from "./editor/state";
 import { verifyUser, verifyUserWithApplock } from "./functions";
 import { logoutUser } from "./logout";
 import { SettingSection } from "./types";
-import { getTimeLeft } from "./user-section";
 import { useShallow } from "zustand/react/shallow";
 
 const formatBackupDate = (date: number) =>
@@ -140,145 +138,6 @@ export function getSettingsGroups(): SettingSection[] {
       useHook: () => useUserStore((state) => state.user),
       hidden: (current) => !current,
       sections: [
-        {
-          id: "subscription-status",
-          useHook: () => useUserStore((state) => state.user),
-          hidden: (current) => {
-            const user = current as User;
-            return (
-              !user ||
-              !user.subscription ||
-              user.subscription.provider === undefined ||
-              !strings.subscriptionProviderInfo[user?.subscription?.provider] ||
-              user.subscription?.plan === SubscriptionPlan.FREE
-            );
-          },
-          name: (current) => {
-            const user = (current as User) || useUserStore.getState().user;
-            return (
-              strings.subscriptionProviderInfo[
-                user?.subscription?.provider
-              ]?.title() ||
-              `Unknown provider id: ${user?.subscription?.provider}`
-            );
-          },
-          icon: "credit-card",
-          modifer: () => {
-            const user = useUserStore.getState().user;
-            if (!user) return;
-            const subscriptionProviderInfo =
-              strings.subscriptionProviderInfo[user?.subscription?.provider];
-
-            if (!subscriptionProviderInfo) return;
-
-            const isCurrentPlatform =
-              (user.subscription?.provider === SubscriptionProvider.APPLE &&
-                Platform.OS === "ios") ||
-              (user.subscription?.provider === SubscriptionProvider.GOOGLE &&
-                Platform.OS === "android");
-
-            if (
-              (user.subscription?.provider === SubscriptionProvider.GOOGLE ||
-                user.subscription?.provider === SubscriptionProvider.APPLE) &&
-              isCurrentPlatform &&
-              user?.subscription?.productId
-            ) {
-              RNIap.deepLinkToSubscriptions({
-                sku: user?.subscription.productId
-              });
-            } else {
-              presentSheet({
-                title: subscriptionProviderInfo.title(),
-                paragraph: subscriptionProviderInfo.desc()
-              });
-            }
-          },
-          description: (current) => {
-            const user = current as User;
-            if (!user) return strings.neverHesitate();
-            const subscriptionDaysLeft =
-              user && getTimeLeft(user.subscription?.expiry);
-            const expiryDate = dayjs(user?.subscription?.expiry).format(
-              "dddd, MMMM D, YYYY h:mm A"
-            );
-            const startDate = dayjs(user?.subscription?.start).format(
-              "dddd, MMMM D, YYYY h:mm A"
-            );
-
-            const trialEndDate = dayjs(user?.subscription?.start)
-              .add(
-                user?.subscription?.productId?.includes("monthly") ? 7 : 14,
-                "day"
-              )
-              .format("dddd, MMMM D, YYYY h:mm A");
-
-            if (
-              user.subscription?.plan !== SubscriptionPlan.FREE &&
-              user.subscription?.productId
-            ) {
-              const status = user.subscription?.status;
-              return status === SubscriptionStatus.TRIAL
-                ? strings.trialOnGoing(trialEndDate)
-                : status === SubscriptionStatus.ACTIVE
-                  ? strings.subRenewOn(expiryDate)
-                  : status === SubscriptionStatus.CANCELED ||
-                      status === SubscriptionStatus.PAUSED
-                    ? strings.subEndsOn(expiryDate)
-                    : status === SubscriptionStatus.EXPIRED
-                      ? subscriptionDaysLeft.time < -3
-                        ? strings.subEnded()
-                        : strings.accountDowngradedIn(3)
-                      : strings.neverHesitate();
-            }
-
-            return strings.neverHesitate();
-          }
-        },
-        {
-          id: "redeem-gift-code",
-          name: strings.redeemGiftCode(),
-          description: strings.redeemGiftCodeDesc(),
-          hidden: (current) => {
-            return !current as boolean;
-          },
-          useHook: () =>
-            useUserStore(
-              (state) =>
-                state.user?.subscription?.plan === SubscriptionPlan.FREE
-            ),
-          icon: "gift",
-          modifer: () => {
-            presentDialog({
-              title: strings.redeemGiftCode(),
-              paragraph: strings.redeemGiftCodeDesc(),
-              form: {
-                formRef: createFormRef({
-                  code: ""
-                }),
-                items: [
-                  {
-                    name: "code",
-                    placeholder: strings.code(),
-                    ref: React.createRef<TextInput | null>(),
-                    validators: [
-                      validators.required(strings.giftCodeRequired())
-                    ]
-                  }
-                ],
-                onFormSubmit: async (form) => {
-                  try {
-                    await db.subscriptions.redeemCode(form.getValue("code"));
-                    return true;
-                  } catch (e) {
-                    form.setError("code", (e as Error).message);
-                    return false;
-                  }
-                }
-              },
-              positiveText: strings.redeem()
-            });
-          }
-        },
         {
           id: "account-settings",
           type: "screen",
@@ -441,67 +300,6 @@ export function getSettingsGroups(): SettingSection[] {
                   description: strings.viewRecoveryCodesDesc()
                 }
               ]
-            },
-            {
-              id: "subscription-not-active",
-              name: strings.subscriptionNotActivated(),
-              useHook: () => useUserStore((state) => state.user),
-              hidden: (user) =>
-                Platform.OS !== "ios" ||
-                (user as User)?.subscription?.plan !== SubscriptionPlan.FREE,
-              modifer: async () => {
-                if (Platform.OS === "android") return;
-                try {
-                  presentSheet({
-                    title: strings.loadingSubscription(),
-                    paragraph: strings.loadingSubscriptionDesc(),
-                    progress: true
-                  });
-                  const subscriptions = await RNIap.getPurchaseHistory();
-                  subscriptions.sort(
-                    (a, b) => b.transactionDate - a.transactionDate
-                  );
-                  const currentSubscription = subscriptions[0];
-
-                  if (
-                    !currentSubscription ||
-                    dayjs(currentSubscription.transactionDate).isBefore(
-                      dayjs().subtract(30, "day")
-                    )
-                  ) {
-                    ToastManager.show({
-                      message: strings.noActiveSubscriptionFound(),
-                      type: "info"
-                    });
-                    eSendEvent(eCloseSheet);
-                    return;
-                  }
-
-                  presentSheet({
-                    title: strings.notesnookPro(),
-                    paragraph: strings.subscribedOnVerify(
-                      new Date(
-                        currentSubscription.transactionDate
-                      ).toLocaleString()
-                    ),
-                    action: async () => {
-                      presentSheet({
-                        title: strings.verifySubscription(),
-                        paragraph: strings.subscriptionVerifyWait()
-                      });
-                      await PremiumService.subscriptions.verify(
-                        currentSubscription
-                      );
-                      eSendEvent(eCloseSheet);
-                    },
-                    icon: "information-outline",
-                    actionText: strings.verify()
-                  });
-                } catch (e) {
-                  eSendEvent(eCloseSheet);
-                }
-              },
-              description: strings.verifySubDesc()
             },
             {
               id: "clear-cache",
@@ -739,14 +537,6 @@ export function getSettingsGroups(): SettingSection[] {
               }
             }
           ]
-        },
-        {
-          id: "notesnook-circle",
-          name: strings.notesnookCircle(),
-          icon: "circle-outline",
-          type: "screen",
-          description: strings.notesnookCircleDesc(),
-          component: "notesnook-circle"
         },
         {
           id: "inbox-api",
@@ -1133,7 +923,7 @@ export function getSettingsGroups(): SettingSection[] {
           name: strings.corsBypass(),
           description: strings.corsBypassDesc(),
           inputProperties: {
-            defaultValue: "https://cors.notesnook.com",
+            defaultValue: "",
             autoCorrect: false,
             keyboardType: "url"
           },
@@ -1746,26 +1536,28 @@ export function getSettingsGroups(): SettingSection[] {
         },
         {
           id: "email-support",
+          hidden: () => !SUPPORT_EMAIL,
           name: strings.emailSupport(),
           icon: "email",
           modifer: () => {
-            Clipboard.setString("support@streetwriters.co");
+            Clipboard.setString(SUPPORT_EMAIL!);
             ToastManager.show({
               heading: strings.emailCopied(),
               type: "success",
               icon: "content-copy"
             });
             setTimeout(() => {
-              Linking.openURL("mailto:support@streetwriters.co");
+              Linking.openURL(`mailto:${SUPPORT_EMAIL}`);
             }, 1000);
           },
           description: strings.emailSupportDesc()
         },
         {
           id: "docs-link",
+          hidden: () => !HELP_URL,
           name: strings.documentation(),
           modifer: async () => {
-            Linking.openURL("https://notesnook.com/help/");
+            Linking.openURL(HELP_URL!);
           },
           description: strings.documentationDesc(),
           icon: "file-document"
@@ -1789,68 +1581,17 @@ export function getSettingsGroups(): SettingSection[] {
       ]
     },
     {
-      id: "community",
-      name: strings.community(),
-      sections: [
-        {
-          id: "join-telegram",
-          name: strings.joinTelegram(),
-          description: strings.joinTelegramDesc(),
-          icon: "sc-telegram",
-          iconFamily: "evilicons",
-          iconSize: 35,
-          modifer: () => {
-            Linking.openURL("https://t.me/notesnook").catch(() => {
-              /* empty */
-            });
-          }
-        },
-        {
-          id: "join-mastodon",
-          name: strings.joinMastodon(),
-          description: strings.joinMastodonDesc(),
-          icon: "mastodon",
-          modifer: () => {
-            Linking.openURL("https://fosstodon.org/@notesnook").catch(
-              console.log
-            );
-          }
-        },
-        {
-          id: "join-twitter",
-          name: strings.followOnX(),
-          description: strings.followOnXDesc(),
-          icon: "twitter",
-          modifer: () => {
-            Linking.openURL("https://twitter.com/notesnook").catch(() => {
-              /* empty */
-            });
-          }
-        },
-        {
-          id: "join-discord",
-          name: strings.joinDiscord(),
-          icon: "discord",
-          modifer: async () => {
-            Linking.openURL("https://discord.gg/zQBK97EE22").catch(() => {
-              /* empty */
-            });
-          },
-          description: strings.joinDiscordDesc()
-        }
-      ]
-    },
-    {
       id: "legal",
       name: strings.legal(),
       sections: [
         {
           id: "tos",
+          hidden: () => !TERMS_URL,
           name: strings.tos(),
           icon: "briefcase-outline",
           modifer: async () => {
             try {
-              await Linking.openURL("https://notesnook.com/tos");
+              await Linking.openURL(TERMS_URL!);
             } catch (e) {
               console.error(e);
             }
@@ -1859,11 +1600,12 @@ export function getSettingsGroups(): SettingSection[] {
         },
         {
           id: "privacy-policy",
+          hidden: () => !PRIVACY_URL,
           name: strings.privacyPolicy(),
           icon: "shield-outline",
           modifer: async () => {
             try {
-              await Linking.openURL("https://notesnook.com/privacy");
+              await Linking.openURL(PRIVACY_URL!);
             } catch (e) {
               console.error(e);
             }
@@ -1885,53 +1627,31 @@ export function getSettingsGroups(): SettingSection[] {
       name: strings.about(),
       sections: [
         {
-          id: "download",
-          name: strings.downloadOnDesktop(),
-          icon: "monitor",
-          modifer: async () => {
-            try {
-              await Linking.openURL("https://notesnook.com/downloads");
-            } catch (e) {
-              console.error(e);
-            }
+          id: "source-code",
+          name: "Source code",
+          icon: "code-tags",
+          hidden: () => !SOURCE_URL,
+          modifer: () => {
+            Linking.openURL(SOURCE_URL!).catch(console.error);
           },
-          description: strings.downloadOnDesktopDesc()
+          description: "Likhta is free software under the GPL-3.0 license"
         },
         {
-          id: "roadmap",
-          name: strings.roadmap(),
-          icon: "chart-timeline",
-          modifer: async () => {
-            try {
-              await Linking.openURL("https://notesnook.com/roadmap/");
-            } catch (e) {
-              console.error(e);
-            }
+          id: "credits",
+          name: "Based on Notesnook",
+          icon: "heart-outline",
+          modifer: () => {
+            Linking.openURL(UPSTREAM_URL).catch(console.error);
           },
-          description: strings.roadmapDesc()
-        },
-        {
-          id: "check-for-updates",
-          name: strings.checkForUpdates(),
-          icon: "cellphone-arrow-down",
-          description: strings.checkForUpdatesDesc(),
-          modifer: async () => {
-            presentSheet({
-              //@ts-ignore // Migrate to ts
-              component: (ref) => <Update fwdRef={ref} />
-            });
-          }
+          description:
+            "Likhta is a modified version of Notesnook by Streetwriters and is not affiliated with them"
         },
         {
           id: "app-version",
           name: strings.appVersion(),
           icon: "alpha-v",
-          modifer: async () => {
-            try {
-              await Linking.openURL("https://notesnook.com");
-            } catch (e) {
-              console.error(e);
-            }
+          modifer: () => {
+            Clipboard.setString(getVersion());
           },
           description: getVersion()
         }

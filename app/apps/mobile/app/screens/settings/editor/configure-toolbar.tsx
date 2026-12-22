@@ -24,7 +24,7 @@ import React from "react";
 import { StyleSheet, View } from "react-native";
 import { DraxProvider, DraxScrollView } from "react-native-drax";
 import Animated, { FadeInDown, FadeOutDown } from "react-native-reanimated";
-import PaywallSheet from "../../../components/sheets/paywall";
+import { showLimitNotice } from "../../../utils/limit-notice";
 import { Button } from "../../../components/ui/button";
 import { Notice } from "../../../components/ui/notice";
 import Paragraph from "../../../components/ui/typography/paragraph";
@@ -109,8 +109,7 @@ export const ConfigureToolbar = () => {
                         message: customToolbarPresetFeature.error,
                         type: "info",
                         actionText: strings.upgrade(),
-                        func: () =>
-                          PaywallSheet.present(customToolbarPresetFeature)
+                        func: () => showLimitNotice(customToolbarPresetFeature)
                       });
                       return;
                     }

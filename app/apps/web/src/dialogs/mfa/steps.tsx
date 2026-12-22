@@ -588,7 +588,7 @@ function BackupRecoveryCodes(props: TwoFactorEnabledProps) {
         action: async () => {
           if (!recoveryCodesRef.current) return;
           await exportToPDF(
-            "Notesnook 2FA Recovery Codes",
+            "Likhta 2FA Recovery Codes",
             recoveryCodesRef.current.outerHTML
           );
         }
@@ -616,7 +616,7 @@ function BackupRecoveryCodes(props: TwoFactorEnabledProps) {
         action: () => {
           FileSaver.saveAs(
             new Blob([Buffer.from(codes.join("\n"))]),
-            `notesnook-recovery-codes.txt`
+            `likhta-recovery-codes.txt`
           );
         }
       },

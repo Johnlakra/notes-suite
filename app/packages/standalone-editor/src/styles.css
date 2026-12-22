@@ -1,0 +1,38 @@
+.notes-editor {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--background);
+  color: var(--paragraph);
+}
+.notes-editor *,
+.popup-presenter-portal * {
+  box-sizing: border-box;
+}
+.notes-editor-toolbar {
+  flex: none;
+  background: var(--background);
+}
+.notes-editor-toolbar-top {
+  border-bottom: 1px solid var(--separator);
+}
+.notes-editor-toolbar-bottom {
+  border-top: 1px solid var(--separator);
+}
+.notes-editor-scroll {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.notes-editor-content {
+  min-height: 100%;
+  padding: 16px;
+  color: var(--paragraph);
+  cursor: text;
+}
+.notes-editor-content .ProseMirror {
+  min-height: 100%;
+  outline: none;
+}

@@ -23,9 +23,6 @@ import { create } from "zustand";
 import SettingsService from "../services/settings";
 import { presentDialog } from "../components/dialog/functions";
 import { strings } from "@notesnook/intl";
-import { eSendEvent } from "../services/event-manager";
-import { eCloseSimpleDialog } from "../utils/events";
-import Navigation from "../services/navigation";
 
 export enum SyncStatus {
   Passed,
@@ -74,15 +71,7 @@ export const useUserStore = create<UserStore>((set) => ({
             presentDialog({
               title: strings.appLockDisabled(),
               paragraph: feature?.error,
-              positiveText: strings.upgrade(),
-              negativeText: strings.cancel(),
-              positivePress: async () => {
-                eSendEvent(eCloseSimpleDialog);
-                if (SettingsService.getProperty("serverUrls")) return;
-                Navigation.navigate("PayWall", {
-                  context: "logged-in"
-                });
-              }
+              negativeText: strings.done()
             });
           }, 1000);
         }

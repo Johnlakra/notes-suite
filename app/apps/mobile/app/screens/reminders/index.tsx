@@ -32,7 +32,7 @@ import { useReminders } from "../../stores/use-reminder-store";
 import AddReminder from "../add-reminder";
 import { isFeatureAvailable } from "@notesnook/common";
 import { ToastManager } from "../../services/event-manager";
-import PaywallSheet from "../../components/sheets/paywall";
+import { showLimitNotice } from "../../utils/limit-notice";
 
 export const Reminders = ({
   navigation,
@@ -77,7 +77,7 @@ export const Reminders = ({
               message: reminderFeature.error,
               actionText: strings.upgrade(),
               func: () => {
-                PaywallSheet.present(reminderFeature);
+                showLimitNotice(reminderFeature);
               }
             });
             return;
@@ -107,7 +107,7 @@ export const Reminders = ({
                   message: reminderFeature.error,
                   actionText: strings.upgrade(),
                   func: () => {
-                    PaywallSheet.present(reminderFeature);
+                    showLimitNotice(reminderFeature);
                   }
                 });
                 return;
@@ -127,7 +127,7 @@ export const Reminders = ({
                 message: reminderFeature.error,
                 actionText: strings.upgrade(),
                 func: () => {
-                  PaywallSheet.present(reminderFeature);
+                  showLimitNotice(reminderFeature);
                 }
               });
               return;

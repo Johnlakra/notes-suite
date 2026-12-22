@@ -19,7 +19,6 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import { LegendList } from "@legendapp/list";
 import { strings } from "@notesnook/intl";
 import {
-  THEME_COMPATIBILITY_VERSION,
   ThemeDefinition,
   getPreviewColors,
   useThemeColors,
@@ -27,27 +26,15 @@ import {
 } from "@notesnook/theme";
 import type {
   CompiledThemeDefinition,
-  ThemeMetadata,
-  ThemesRouter
+  ThemeMetadata
 } from "@notesnook/themes-server";
 import { keepLocalCopy, pick } from "@react-native-documents/picker";
-import {
-  notifyManager,
-  QueryClient,
-  QueryClientProvider
-} from "@tanstack/react-query";
-import { createTRPCProxyClient, httpBatchLink } from "@trpc/client";
-import { createTRPCReact } from "@trpc/react-query";
-import React, { useState } from "react";
-import {
-  ActivityIndicator,
-  Linking,
-  TouchableOpacity,
-  View
-} from "react-native";
+import React, { useMemo, useState } from "react";
+import { Linking, TouchableOpacity, View } from "react-native";
 import ReactNativeBlobUtil from "react-native-blob-util";
 import Icon from "react-native-vector-icons/MaterialCommunityIcons";
-import { DatabaseLogger, db } from "../../common/database";
+import { DatabaseLogger } from "../../common/database";
+import { getThemes, installTheme } from "../../common/themes";
 import { santizeUri } from "../../common/filesystem/utils";
 import SheetProvider from "../../components/sheet-provider";
 import { Button } from "../../components/ui/button";
@@ -63,21 +50,9 @@ import { getElevationStyle } from "../../utils/elevation";
 import { MenuItemsList } from "../../utils/menu-items";
 import { AppFontSize, defaultBorderRadius } from "../../utils/size";
 import { DefaultAppStyles } from "../../utils/styles";
-import { openLinkInBrowser } from "../../utils/functions";
 import Clipboard from "@react-native-clipboard/clipboard";
 
-const THEME_SERVER_URL = "https://themes-api.notesnook.com";
-//@ts-ignore
-export const themeTrpcClient = createTRPCProxyClient<ThemesRouter>({
-  links: [
-    httpBatchLink({
-      url: THEME_SERVER_URL
-    })
-  ]
-});
-notifyManager.setBatchNotifyFunction((cb) => cb());
-notifyManager.setNotifyFunction((cb) => cb());
-function ThemeSelector() {
+export default function ThemeSelector() {
   const [darkTheme, lightTheme] = useThemeStore((state) => [
     state.darkTheme,
     state.lightTheme
@@ -89,31 +64,6 @@ function ThemeSelector() {
   const [colorScheme, setColorScheme] = useState<"all" | "dark" | "light">(
     "all"
   );
-
-  const filters = [];
-  if (searchQuery) filters.push({ type: "term" as const, value: searchQuery });
-  if (colorScheme !== "all")
-    filters.push({ type: "colorScheme" as const, value: colorScheme });
-
-  const themes = trpc.themes.useInfiniteQuery(
-    {
-      limit: 10,
-      compatibilityVersion: THEME_COMPATIBILITY_VERSION,
-      filters
-    },
-    {
-      keepPreviousData: true,
-      getNextPageParam: (lastPage) => lastPage.nextCursor
-    }
-  );
-
-  if (themes?.isError) {
-    DatabaseLogger.error(
-      new Error(themes.error.message),
-      "themes loading error",
-      themes.error?.data || undefined
-    );
-  }
 
   const select = (item: Partial<ThemeMetadata>, fromFile?: boolean) => {
     presentSheet({
@@ -335,24 +285,18 @@ function ThemeSelector() {
     }, 400);
   };
 
-  function getThemes(): ThemeMetadata[] {
-    const pages = themes.data?.pages;
-
-    return (
-      pages
-        ?.map((page) => {
-          return page.themes;
-        })
-        .flat()
-        .filter((theme) =>
-          searchQuery && searchQuery !== ""
-            ? colorScheme === "all" || colorScheme === theme.colorScheme
-            : darkTheme.id !== theme.id &&
-              lightTheme.id !== theme.id &&
-              (colorScheme === "all" || colorScheme === theme.colorScheme)
-        ) || []
+  const themes = useMemo(() => {
+    const query = searchQuery?.trim().toLowerCase();
+    return getThemes().filter(
+      (theme) =>
+        (colorScheme === "all" || colorScheme === theme.colorScheme) &&
+        (query
+          ? [theme.name, theme.description, ...(theme.tags || [])].some(
+              (text) => text?.toLowerCase().includes(query)
+            )
+          : darkTheme.id !== theme.id && lightTheme.id !== theme.id)
     );
-  }
+  }, [colorScheme, darkTheme.id, lightTheme.id, searchQuery]);
 
   return (
     <>
@@ -468,13 +412,7 @@ function ThemeSelector() {
                     ToastManager.show({
                       heading: strings.invalidThemeFileFormat(),
                       type: "error",
-                      context: "global",
-                      actionText: strings.learnMore(),
-                      func: () => {
-                        openLinkInBrowser(
-                          "https://notesnook.com/help/custom-themes/introduction"
-                        );
-                      }
+                      context: "global"
                     });
                     return;
                   }
@@ -519,31 +457,25 @@ function ThemeSelector() {
 
         <LegendList
           numColumns={2}
-          data={
-            themes.isLoading || themes.isError
+          data={[
+            ...(colorScheme === "dark" || searchQuery
               ? []
               : [
-                  ...(colorScheme === "dark" ||
-                  (searchQuery && searchQuery !== "")
-                    ? []
-                    : [
-                        {
-                          ...lightTheme,
-                          description: strings.defaultLightThemeDesc()
-                        } as unknown as ThemeMetadata
-                      ]),
-                  ...(colorScheme === "light" ||
-                  (searchQuery && searchQuery !== "")
-                    ? []
-                    : [
-                        {
-                          ...darkTheme,
-                          description: strings.defaultDarkThemeDesc()
-                        } as unknown as ThemeMetadata
-                      ]),
-                  ...getThemes()
-                ]
-          }
+                  {
+                    ...lightTheme,
+                    description: strings.defaultLightThemeDesc()
+                  } as unknown as ThemeMetadata
+                ]),
+            ...(colorScheme === "light" || searchQuery
+              ? []
+              : [
+                  {
+                    ...darkTheme,
+                    description: strings.defaultDarkThemeDesc()
+                  } as unknown as ThemeMetadata
+                ]),
+            ...themes
+          ]}
           ListEmptyComponent={
             <View
               style={{
@@ -554,9 +486,7 @@ function ThemeSelector() {
                 paddingHorizontal: DefaultAppStyles.GAP
               }}
             >
-              {themes.isLoading ? (
-                <ActivityIndicator color={colors.primary.accent} />
-              ) : searchQuery ? (
+              {searchQuery ? (
                 <Paragraph
                   color={colors.secondary.paragraph}
                   style={{ textAlign: "center" }}
@@ -570,62 +500,11 @@ function ThemeSelector() {
               )}
             </View>
           }
-          ListFooterComponent={
-            <View
-              style={{
-                height: 100,
-                width: "100%",
-                justifyContent: "center",
-                alignItems: "center",
-                paddingHorizontal: DefaultAppStyles.GAP
-              }}
-            >
-              {themes.isError ? (
-                <Paragraph
-                  color={colors.error.paragraph}
-                  style={{ textAlign: "center" }}
-                >
-                  {strings.errorLoadingThemes()}. {themes.error.message}.
-                </Paragraph>
-              ) : (themes.isLoading || themes.isFetching) &&
-                getThemes().length ? (
-                <ActivityIndicator color={colors.primary.accent} />
-              ) : null}
-            </View>
-          }
           estimatedItemSize={200}
           renderItem={renderItem}
-          onEndReachedThreshold={0.1}
-          onEndReached={() => {
-            themes.fetchNextPage();
-          }}
         />
       </View>
     </>
-  );
-}
-
-const trpc = createTRPCReact<ThemesRouter>();
-export default function ThemeSelectorWithQueryClient() {
-  const [queryClient] = useState(() => new QueryClient());
-  const [trpcClient] = useState(() =>
-    //@ts-ignore
-    trpc.createClient({
-      links: [
-        //@ts-ignore
-        httpBatchLink({
-          url: THEME_SERVER_URL
-        })
-      ]
-    })
-  );
-
-  return (
-    <trpc.Provider client={trpcClient} queryClient={queryClient}>
-      <QueryClientProvider client={queryClient}>
-        <ThemeSelector />
-      </QueryClientProvider>
-    </trpc.Provider>
   );
 }
 
@@ -651,14 +530,9 @@ const ThemeSetter = ({
   const applyTheme = async () => {
     if (!theme.id) return;
     try {
-      const user = await db.user?.getUser();
       const fullTheme = fromFile
         ? (theme as ThemeDefinition)
-        : await themeTrpcClient.installTheme.query({
-            compatibilityVersion: THEME_COMPATIBILITY_VERSION,
-            id: theme.id,
-            userId: user?.id
-          });
+        : installTheme(theme.id);
       if (!fullTheme) return;
       theme.colorScheme === "dark"
         ? useThemeStore.getState().setDarkTheme(fullTheme)
@@ -844,7 +718,7 @@ const ThemeSetter = ({
               size={AppFontSize.xs}
               color={themeColors.colors.secondary.paragraph}
             >
-              ${strings.version()} {theme.version}
+              {strings.version()} {theme.version}
             </Paragraph>
 
             <Paragraph

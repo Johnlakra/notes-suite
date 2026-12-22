@@ -16,9 +16,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
-import React from "react";
 import { strings } from "@notesnook/intl";
-import { Platform } from "react-native";
 import { AuthMode } from "../components/auth/common";
 import { verifyUser } from "../screens/settings/functions";
 import {
@@ -26,35 +24,17 @@ import {
   MessageId,
   useMessageStore
 } from "../stores/use-message-store";
-import { eOpenRateDialog, eOpenRecoveryKeyDialog } from "../utils/events";
-import { eSendEvent, presentSheet } from "./event-manager";
+import { eOpenRecoveryKeyDialog } from "../utils/events";
+import { eSendEvent } from "./event-manager";
 import Navigation from "./navigation";
 import PremiumService from "./premium";
 import SettingsService from "./settings";
-import { Update } from "../components/sheets/update";
-import { GithubVersionInfo } from "../utils/github-version";
-import { CheckVersionResponse } from "react-native-check-version";
 import { db } from "../common/database";
 import { Walkthrough } from "../components/walkthroughs";
 
 let isCheckingEmail = false;
 
-const APP_MESSAGE_BUILDERS: Record<
-  MessageId,
-  (data?: object) => Message
-> = {
-  "rate-app": () => ({
-    visible: true,
-    message: strings.rateAppMessage(),
-    actionText: strings.rateAppActionText(Platform.OS),
-    onPress: () => {
-      eSendEvent(eOpenRateDialog);
-    },
-    data: {},
-    icon: "star",
-    type: "normal",
-    id: "rate-app"
-  }),
+const APP_MESSAGE_BUILDERS: Record<MessageId, (data?: object) => Message> = {
   "recovery-key": () => ({
     visible: true,
     message: strings.recoveryKeyMessage(),
@@ -124,25 +104,6 @@ const APP_MESSAGE_BUILDERS: Record<
     type: "error",
     id: "confirm-email"
   }),
-  "app-update": (data) => {
-    const version = (data as { version?: GithubVersionInfo | CheckVersionResponse } | undefined)?.version;
-    return {
-      visible: true,
-      message: strings.newUpdateMessage(),
-      actionText: strings.newUpdateActionText(),
-      onPress: () => {
-        if (version) {
-          presentSheet({
-            component: (ref) => <Update version={version} fwdRef={ref} />
-          });
-        }
-      },
-      data: data || {},
-      icon: "update",
-      type: "normal",
-      id: "app-update"
-    };
-  },
   none: () => ({}) as Message
 };
 
@@ -155,19 +116,12 @@ export function setMessageById(id: MessageId, data?: object) {
   });
 }
 
-export function getMessageById(
-  id: MessageId,
-  data?: object
-): Message | null {
+export function getMessageById(id: MessageId, data?: object): Message | null {
   const builder = APP_MESSAGE_BUILDERS[id];
   if (builder && id !== "none") {
     return builder(data);
   }
   return null;
-}
-
-export function setRateAppMessage() {
-  setMessageById("rate-app");
 }
 
 export function setRecoveryKeyMessage() {
@@ -188,10 +142,3 @@ export function clearMessage() {
     visible: false
   });
 }
-
-export function setUpdateAvailableMessage(
-  version: GithubVersionInfo | CheckVersionResponse
-) {
-  setMessageById("app-update", { version });
-}
-

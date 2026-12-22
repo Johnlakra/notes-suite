@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Editor in a plain page</title>
+    <link rel="stylesheet" href="../dist/standalone/notes-editor.css" />
+    <style>
+      html, body { height: 100%; margin: 0; }
+      #editor { height: 100%; }
+    </style>
+  </head>
+  <body>
+    <div id="editor"></div>
+    <script src="../dist/standalone/notes-editor.js"></script>
+    <script>
+      NotesEditor.createEditor(document.getElementById("editor"), {
+        content: "<h1>Hello</h1><p>Edit me.</p>",
+        onChange: (getHTML) => (window.lastHTML = getHTML())
+      }).then((editor) => (window.notesEditor = editor));
+    </script>
+  </body>
+</html>

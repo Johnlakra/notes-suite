@@ -19,7 +19,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import { useThemeColors } from "@notesnook/theme";
 import React from "react";
 import { Image, View } from "react-native";
-import { NOTESNOOK_LOGO_SVG } from "../../assets/images/assets";
+import { LIKHTA_LOGO_SVG } from "../../assets/images/assets";
+import { APP_NAME } from "../../common/brand";
 import { useUserStore } from "../../stores/use-user-store";
 import { AppFontSize } from "../../utils/size";
 import { DefaultAppStyles } from "../../utils/styles";
@@ -99,10 +100,10 @@ export const SideMenuHeader = (props: { rightButtons?: IconButtonProps[] }) => {
             borderRadius: 10
           }}
         >
-          <SvgView width={28} height={28} src={NOTESNOOK_LOGO_SVG} />
+          <SvgView width={28} height={28} src={LIKHTA_LOGO_SVG} />
         </View>
 
-        <Heading size={AppFontSize.lg}>Notesnook</Heading>
+        <Heading size={AppFontSize.lg}>{APP_NAME}</Heading>
       </View>
 
       <View

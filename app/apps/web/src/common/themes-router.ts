@@ -17,16 +17,32 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import type { ThemesRouter as ThemesRouterType } from "@notesnook/themes-server";
-import { createTRPCProxyClient, httpBatchLink } from "@trpc/client";
-import { createTRPCReact } from "@trpc/react-query";
+import type { ThemeMetadata } from "@notesnook/themes-server";
+import type { ThemeDefinition } from "@notesnook/theme";
 
-export const THEME_SERVER_URL = "https://themes-api.notesnook.com";
-export const ThemesRouter = createTRPCProxyClient<ThemesRouterType>({
-  links: [
-    httpBatchLink({
-      url: THEME_SERVER_URL
-    })
-  ]
-});
-export const ThemesTRPC = createTRPCReact<ThemesRouterType>();
+// Themes ship with the app, in public/themes. `npm run themes` creates them from
+// packages/design-system.
+let catalog: Promise<ThemeMetadata[]> | undefined;
+
+async function getJSON<T>(path: string): Promise<T> {
+  const response = await fetch(`/themes/${path}.json`);
+  if (!response.ok) throw new Error(`Could not load themes/${path}.json.`);
+  return response.json();
+}
+
+export function getThemes() {
+  catalog = catalog || getJSON<ThemeMetadata[]>("index");
+  catalog.catch(() => (catalog = undefined));
+  return catalog;
+}
+
+export function installTheme(id: string) {
+  return getJSON<ThemeDefinition>(id);
+}
+
+/** Returns the newer version of an installed theme, if the app has one. */
+export async function getThemeUpdate(theme: ThemeDefinition) {
+  const latest = (await getThemes()).find((t) => t.id === theme.id);
+  if (!latest || latest.version <= theme.version) return;
+  return installTheme(theme.id);
+}

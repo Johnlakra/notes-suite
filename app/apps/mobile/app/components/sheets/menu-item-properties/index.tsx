@@ -40,7 +40,7 @@ import { useSideBarDraggingStore } from "../../side-menu/dragging-store";
 import AppIcon from "../../ui/AppIcon";
 import { Pressable } from "../../ui/pressable";
 import Paragraph from "../../ui/typography/paragraph";
-import PaywallSheet from "../paywall";
+import { showLimitNotice } from "../../../utils/limit-notice";
 import { presentDialog } from "../../dialog/functions";
 import { db } from "../../../common/database";
 import { useTrashStore } from "../../../stores/use-trash-store";
@@ -79,7 +79,7 @@ export const MenuItemProperties = ({ item }: { item: SideMenuItem }) => {
                 context: "local",
                 actionText: strings.upgrade(),
                 func: () => {
-                  PaywallSheet.present(featuresAvailable?.customHomepage);
+                  showLimitNotice(featuresAvailable?.customHomepage);
                 }
               });
               return;
@@ -105,7 +105,7 @@ export const MenuItemProperties = ({ item }: { item: SideMenuItem }) => {
                 context: "local",
                 actionText: strings.upgrade(),
                 func: () => {
-                  PaywallSheet.present(featuresAvailable?.customizableSidebar);
+                  showLimitNotice(featuresAvailable?.customizableSidebar);
                 }
               });
               return;

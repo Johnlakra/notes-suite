@@ -33,13 +33,7 @@ export interface MessageStore {
   remove: (id: string) => void;
 }
 
-export type MessageId =
-  | "rate-app"
-  | "log-in"
-  | "recovery-key"
-  | "confirm-email"
-  | "app-update"
-  | "none";
+export type MessageId = "log-in" | "recovery-key" | "confirm-email" | "none";
 
 export type Message = {
   visible: boolean;

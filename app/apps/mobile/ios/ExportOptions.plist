@@ -4,11 +4,11 @@
 <dict>
 	<key>provisioningProfiles</key>
 	<dict>
-		<key>org.streetwriters.notesnook</key>
+		<key>com.likhta.notes</key>
 		<string>Notesnook 2026</string>
-        <key>org.streetwriters.notesnook.notewidget</key>
+        <key>com.likhta.notes.notewidget</key>
 		<string>Notesnook Note Widget 2026</string>
-        <key>org.streetwriters.notesnook.share</key>
+        <key>com.likhta.notes.share</key>
 		<string>Notesnook Share 2026</string>
 	</dict>
 </dict>

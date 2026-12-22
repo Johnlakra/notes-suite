@@ -23,7 +23,6 @@ import { Icon } from "../../components/icons";
 const SectionKeys = [
   "profile",
   "auth",
-  "subscription",
   "sync",
   "appearance",
   "behaviour",
@@ -41,8 +40,7 @@ const SectionKeys = [
   "legal",
   "developer",
   "about",
-  "inbox",
-  "circle"
+  "inbox"
 ] as const;
 
 export type SectionKeys = (typeof SectionKeys)[number];

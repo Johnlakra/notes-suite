@@ -66,7 +66,6 @@ import { TimeFormat } from "@notesnook/core";
 import { EDITOR_ZOOM } from "./common";
 import { ScrollContainer } from "@notesnook/ui";
 import { showFeatureNotAllowedToast } from "../../common/toasts";
-import { UpgradeDialog } from "../../dialogs/buy-dialog/upgrade-dialog";
 import { ConfirmDialog } from "../../dialogs/confirm";
 import { strings } from "@notesnook/intl";
 import { handleInternalLink } from "../../common";
@@ -212,7 +211,7 @@ function TipTap(props: TipTapProps) {
       exportTableAsCsv: !!features?.exportTableAsCsv?.isAllowed,
       importCsvToTable: !!features?.importCsvToTable?.isAllowed
     },
-    onPermissionDenied: (claim, silent) => {
+    onPermissionDenied: (claim) => {
       if (claim === "insertAttachment") {
         ConfirmDialog.show({
           title: strings.notLoggedIn(),
@@ -222,16 +221,7 @@ function TipTap(props: TipTapProps) {
         return;
       }
 
-      if (silent) {
-        console.log(features, features?.[claim]);
-        if (features?.[claim]) showFeatureNotAllowedToast(features[claim]);
-        return;
-      }
-
-      if (features)
-        UpgradeDialog.show({
-          feature: features[claim]
-        });
+      showFeatureNotAllowedToast(features?.[claim]);
     }
   });
 

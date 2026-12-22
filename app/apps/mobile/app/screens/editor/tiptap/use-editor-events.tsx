@@ -45,7 +45,7 @@ import { Properties } from "../../../components/properties";
 import EditorTabs from "../../../components/sheets/editor-tabs";
 import { Issue } from "../../../components/sheets/github/issue";
 import LinkNote from "../../../components/sheets/link-note";
-import PaywallSheet from "../../../components/sheets/paywall";
+import { showLimitNotice } from "../../../utils/limit-notice";
 import TableOfContents from "../../../components/sheets/toc";
 import { DDS } from "../../../services/device-detection";
 import {
@@ -475,7 +475,7 @@ export const useEditorEvents = (
                   message: reminderFeature.error,
                   actionText: strings.upgrade(),
                   func: () => {
-                    PaywallSheet.present(reminderFeature);
+                    showLimitNotice(reminderFeature);
                   }
                 });
                 return;
@@ -642,7 +642,7 @@ export const useEditorEvents = (
               message: strings.loginRequired()
             });
           } else {
-            PaywallSheet.present(
+            showLimitNotice(
               await isFeatureAvailable(editorMessage.value.feature)
             );
           }

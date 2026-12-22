@@ -58,7 +58,6 @@ import { ConfirmDialog, showLogoutConfirmation } from "../dialogs/confirm";
 import { Home } from "../components/icons";
 import { MenuItem } from "@notesnook/ui";
 import { showFeatureNotAllowedToast } from "./toasts";
-import { UpgradeDialog } from "../dialogs/buy-dialog/upgrade-dialog";
 import { setToolbarPreset } from "./toolbar-config";
 import { useKeyStore } from "../interfaces/key-store";
 import { TaskScheduler } from "../utils/task-scheduler";
@@ -455,18 +454,6 @@ export async function verifyAccount() {
   });
 }
 
-export function totalSubscriptionConsumed(user: User) {
-  if (!user) return 0;
-  const start = user.subscription?.start;
-  const end = user.subscription?.expiry;
-  if (!start || !end) return 0;
-
-  const total = end - start;
-  const consumed = Date.now() - start;
-
-  return Math.round((consumed / total) * 100);
-}
-
 async function restore(
   backup: LegacyBackupFile,
   password?: string,
@@ -539,16 +526,14 @@ export function createSetDefaultHomepageMenuItem(
 
 export async function checkFeature<TId extends FeatureId>(
   idOrFeature: TId | FeatureResult<TId>,
-  { type = "dialog", value }: { value?: number; type?: "toast" | "dialog" } = {}
+  { value }: { value?: number; type?: "toast" | "dialog" } = {}
 ) {
   const result =
     typeof idOrFeature === "object"
       ? idOrFeature
       : await isFeatureAvailable(idOrFeature, value);
   if (!result.isAllowed) {
-    type === "dialog"
-      ? await UpgradeDialog.show({ feature: result })
-      : showFeatureNotAllowedToast(result);
+    showFeatureNotAllowedToast(result);
     return false;
   }
   return true;

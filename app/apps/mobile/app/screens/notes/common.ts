@@ -17,6 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { HELP_URL } from "../../common/brand";
 import { strings } from "@notesnook/intl";
 import { db } from "../../common/database";
 import { DDS } from "../../services/device-detection";
@@ -44,13 +45,7 @@ export function toCamelCase(title: string) {
 }
 
 export function openMonographsWebpage() {
-  try {
-    openLinkInBrowser(
-      "https://notesnook.com/help/publish-notes-with-monographs"
-    );
-  } catch (e) {
-    console.error(e);
-  }
+  if (HELP_URL) openLinkInBrowser(HELP_URL).catch(console.error);
 }
 
 export function openEditor() {

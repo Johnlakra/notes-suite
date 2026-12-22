@@ -46,7 +46,7 @@ import { IconButton } from "../../ui/icon-button";
 import Paragraph from "../../ui/typography/paragraph";
 import { AddNotebookSheet } from "../add-notebook";
 import { isFeatureAvailable } from "@notesnook/common";
-import PaywallSheet from "../paywall";
+import { showLimitNotice } from "../../../utils/limit-notice";
 
 const {
   useNotebookExpandedStore,
@@ -180,7 +180,7 @@ export const Notebooks = (props: {
                 actionText: strings.upgrade(),
                 func: () => {
                   ToastManager.hide();
-                  PaywallSheet.present(notebooksFeature);
+                  showLimitNotice(notebooksFeature);
                 }
               });
               return;

@@ -17,6 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { HELP_URL } from "../../common/brand";
 import React, { RefObject, useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Text, View } from "react-native";
 
@@ -241,29 +242,29 @@ export default function NoteHistory({
           renderItem={renderItem}
         />
       </View>
-      <Paragraph
-        size={AppFontSize.xs}
-        color={colors.secondary.paragraph}
-        style={{
-          textAlign: "center",
-          paddingHorizontal: DefaultAppStyles.GAP
-        }}
-      >
-        {strings.noteHistoryNotice[0]()}{" "}
-        <Text
-          onPress={() => {
-            openLinkInBrowser(
-              "https://notesnook.com/help/note-version-history"
-            );
-          }}
+      {HELP_URL ? (
+        <Paragraph
+          size={AppFontSize.xs}
+          color={colors.secondary.paragraph}
           style={{
-            color: colors.primary.accent,
-            textDecorationLine: "underline"
+            textAlign: "center",
+            paddingHorizontal: DefaultAppStyles.GAP
           }}
         >
-          {strings.noteHistoryNotice[1]()}
-        </Text>
-      </Paragraph>
+          {strings.noteHistoryNotice[0]()}{" "}
+          <Text
+            onPress={() => {
+              openLinkInBrowser(HELP_URL!);
+            }}
+            style={{
+              color: colors.primary.accent,
+              textDecorationLine: "underline"
+            }}
+          >
+            {strings.noteHistoryNotice[1]()}
+          </Text>
+        </Paragraph>
+      ) : null}
     </View>
   );
 }

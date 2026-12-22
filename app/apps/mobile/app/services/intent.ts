@@ -42,22 +42,20 @@ export const IntentService = {
     try {
       const intent = NotesnookModule.getIntent();
 
-      if (intent["com.streetwriters.notesnook.OpenNoteId"]) {
-        const note = await db.notes.note(
-          intent["com.streetwriters.notesnook.OpenNoteId"]
-        );
+      if (intent["com.likhta.notes.OpenNoteId"]) {
+        const note = await db.notes.note(intent["com.likhta.notes.OpenNoteId"]);
         if (note) {
           eSendEvent(eOnLoadNote, {
             item: note
           });
           fluidTabsRef.current?.goToPage("editor", false);
         }
-      } else if (intent["com.streetwriters.notesnook.OpenReminderId"]) {
+      } else if (intent["com.likhta.notes.OpenReminderId"]) {
         const reminder = await db.reminders.reminder(
-          intent["com.streetwriters.notesnook.OpenReminderId"]
+          intent["com.likhta.notes.OpenReminderId"]
         );
         if (reminder) AddReminder.present(reminder);
-      } else if (intent["com.streetwriters.notesnook.NewReminder"]) {
+      } else if (intent["com.likhta.notes.NewReminder"]) {
         AddReminder.present();
       }
     } catch (e) {

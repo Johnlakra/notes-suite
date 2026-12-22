@@ -17,6 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { HELP_URL } from "../../../common/brand";
 import { Note } from "@notesnook/core";
 import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
@@ -498,26 +499,26 @@ const PublishNoteSheet = ({
         </>
       )}
 
-      <Paragraph
-        color={colors.secondary.paragraph}
-        size={AppFontSize.xs}
-        style={{
-          textAlign: "center",
-          marginTop: DefaultAppStyles.GAP_VERTICAL,
-          textDecorationLine: "underline"
-        }}
-        onPress={async () => {
-          try {
-            await openLinkInBrowser(
-              "https://notesnook.com/help/publish-notes-with-monographs"
-            );
-          } catch (e) {
-            console.error(e);
-          }
-        }}
-      >
-        {strings.monographLearnMore()}
-      </Paragraph>
+      {HELP_URL ? (
+        <Paragraph
+          color={colors.secondary.paragraph}
+          size={AppFontSize.xs}
+          style={{
+            textAlign: "center",
+            marginTop: DefaultAppStyles.GAP_VERTICAL,
+            textDecorationLine: "underline"
+          }}
+          onPress={async () => {
+            try {
+              await openLinkInBrowser(HELP_URL!);
+            } catch (e) {
+              console.error(e);
+            }
+          }}
+        >
+          {strings.monographLearnMore()}
+        </Paragraph>
+      ) : null}
     </View>
   );
 };

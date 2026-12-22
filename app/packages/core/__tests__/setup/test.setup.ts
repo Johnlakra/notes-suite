@@ -33,3 +33,10 @@ globalThis.DOMParser = DOMParser;
 globalThis.WebSocket = WebSocket;
 require("abortcontroller-polyfill/dist/polyfill-patch-fetch");
 dotenv.config();
+
+// Runs the tests in __e2e__ against a server at another address.
+if (process.env.LIKHTA_SERVER) {
+  const { hosts } = await import("../../src/utils/constants.ts");
+  for (const host in hosts)
+    hosts[host as keyof typeof hosts] = process.env.LIKHTA_SERVER;
+}

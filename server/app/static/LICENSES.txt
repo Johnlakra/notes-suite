@@ -1,0 +1,2 @@
+libsodium-sumo.js, libsodium-wrappers.js: ISC license, https://github.com/jedisct1/libsodium.js
+purify.min.js: Apache-2.0 or MPL-2.0, https://github.com/cure53/DOMPurify

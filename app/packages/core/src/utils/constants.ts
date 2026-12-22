@@ -25,48 +25,23 @@ export function isServerCompatible(version: number) {
   return COMPATIBLE_SERVER_VERSION === version;
 }
 
-function isProduction() {
-  return (
-    process.env.NODE_ENV === "production" || process.env.NODE_ENV === "test"
-  );
-}
+// Likhta's server answers every one of these on a single address. Apps set the
+// real address at startup with `db.host()`.
+const DEFAULT_SERVER = "http://localhost:5264";
 
 export const hosts = {
-  API_HOST: isProduction()
-    ? "https://api.notesnook.com"
-    : "http://localhost:5264",
-  AUTH_HOST: isProduction()
-    ? "https://auth.streetwriters.co"
-    : "http://localhost:8264",
-  SSE_HOST: isProduction()
-    ? "https://events.streetwriters.co"
-    : "http://localhost:7264",
-  SUBSCRIPTIONS_HOST: isProduction()
-    ? "https://subscriptions.streetwriters.co"
-    : "http://localhost:9264",
-  ISSUES_HOST: isProduction()
-    ? "https://issues.streetwriters.co"
-    : "http://localhost:2624",
-  MONOGRAPH_HOST: isProduction()
-    ? "https://monogr.ph"
-    : "http://localhost:6264",
-  NOTESNOOK_HOST: isProduction()
-    ? "https://notesnook.com"
-    : "http://localhost:8787"
+  API_HOST: DEFAULT_SERVER,
+  AUTH_HOST: DEFAULT_SERVER,
+  SSE_HOST: DEFAULT_SERVER,
+  SUBSCRIPTIONS_HOST: DEFAULT_SERVER,
+  ISSUES_HOST: DEFAULT_SERVER,
+  MONOGRAPH_HOST: DEFAULT_SERVER,
+  NOTESNOOK_HOST: DEFAULT_SERVER
 };
 
 export default hosts;
 
-const HOSTNAMES = {
-  [extractHostname(hosts.API_HOST)]: "Notesnook Sync Server",
-  [extractHostname(hosts.AUTH_HOST)]: "Authentication Server",
-  [extractHostname(hosts.SSE_HOST)]: "Eventing Server",
-  [extractHostname(hosts.SUBSCRIPTIONS_HOST)]:
-    "Subscriptions Management Server",
-  [extractHostname(hosts.ISSUES_HOST)]: "Bug Reporting Server",
-  [extractHostname(hosts.MONOGRAPH_HOST)]: "Monograph Server"
-};
-
-export const getServerNameFromHost = (host: string) => {
-  return HOSTNAMES[host];
-};
+export const getServerNameFromHost = (host: string) =>
+  Object.values(hosts).some((url) => extractHostname(url) === host)
+    ? "Likhta Server"
+    : undefined;

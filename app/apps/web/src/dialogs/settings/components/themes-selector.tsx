@@ -16,24 +16,13 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
-import { httpBatchLink } from "@trpc/client";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
 import { Box, Button, Flex, Input, Text } from "@theme-ui/components";
 import { CheckCircleOutline, Loading } from "../../../components/icons";
-import {
-  THEME_COMPATIBILITY_VERSION,
-  getPreviewColors,
-  validateTheme
-} from "@notesnook/theme";
-import { debounce } from "@notesnook/common";
+import { getPreviewColors, validateTheme } from "@notesnook/theme";
+import { debounce, usePromise } from "@notesnook/common";
 import { useStore as useThemeStore } from "../../../stores/theme-store";
-import { useStore as useUserStore } from "../../../stores/user-store";
-import {
-  ThemesRouter,
-  THEME_SERVER_URL,
-  ThemesTRPC
-} from "../../../common/themes-router";
+import { getThemes, installTheme } from "../../../common/themes-router";
 import { ThemeMetadata } from "@notesnook/themes-server";
 import { ThemePreview } from "../../../components/theme-preview";
 import { Loader } from "../../../components/loader";
@@ -43,32 +32,13 @@ import { VirtualizedGrid } from "../../../components/virtualized-grid";
 import { ThemeDetailsDialog } from "../../theme-details-dialog";
 import { strings } from "@notesnook/intl";
 
-const ThemesClient = ThemesTRPC.createClient({
-  links: [
-    httpBatchLink({
-      url: THEME_SERVER_URL
-    })
-  ]
-});
-const ThemesQueryClient = new QueryClient();
-
-export function ThemesSelector() {
-  return (
-    <ThemesTRPC.Provider client={ThemesClient} queryClient={ThemesQueryClient}>
-      <QueryClientProvider client={ThemesQueryClient}>
-        <ThemesList />
-      </QueryClientProvider>
-    </ThemesTRPC.Provider>
-  );
-}
-
 const COLOR_SCHEMES = [
   { id: "all", title: strings.all() },
   { id: "dark", title: strings.dark() },
   { id: "light", title: strings.light() }
 ] as const;
 
-function ThemesList() {
+export function ThemesSelector() {
   const [searchQuery, setSearchQuery] = useState<string>();
   const [colorScheme, setColorScheme] = useState<"all" | "dark" | "light">(
     "all"
@@ -76,37 +46,19 @@ function ThemesList() {
 
   const [isApplying, setIsApplying] = useState(false);
   const setCurrentTheme = useThemeStore((store) => store.setTheme);
-  const user = useUserStore((store) => store.user);
   const darkTheme = useThemeStore((store) => store.darkTheme);
   const lightTheme = useThemeStore((store) => store.lightTheme);
   const isThemeCurrentlyApplied = useThemeStore(
     (store) => store.isThemeCurrentlyApplied
   );
-  const filters = [];
-  if (searchQuery) filters.push({ type: "term" as const, value: searchQuery });
-  if (colorScheme !== "all")
-    filters.push({ type: "colorScheme" as const, value: colorScheme });
-
-  const themes = ThemesTRPC.themes.useInfiniteQuery(
-    {
-      limit: 10,
-      compatibilityVersion: THEME_COMPATIBILITY_VERSION,
-      filters
-    },
-    {
-      keepPreviousData: true,
-      select: (themes) => ({
-        pageParams: themes.pageParams,
-        pages: themes.pages.map((page) => ({
-          nextCursor: page.nextCursor,
-          themes: page.themes.filter(
-            (theme) => !isThemeCurrentlyApplied(theme.id)
-          )
-        }))
-      }),
-      getNextPageParam: (lastPage) => lastPage.nextCursor
-    }
-  );
+  const themes = usePromise(() => getThemes(), []);
+  const query = searchQuery?.trim().toLowerCase();
+  const matches = (theme: ThemeMetadata) =>
+    (colorScheme === "all" || theme.colorScheme === colorScheme) &&
+    (!query ||
+      [theme.name, theme.description, ...theme.authors.map((a) => a.name)].some(
+        (text) => text?.toLowerCase().includes(query)
+      ));
 
   const items = [
     {
@@ -119,20 +71,17 @@ function ThemesList() {
       description: strings.defaultLightThemeDesc(),
       previewColors: getPreviewColors(lightTheme)
     },
-    ...(themes.data?.pages.flatMap((a) => a.themes) || [])
-  ];
+    ...(themes.status === "fulfilled"
+      ? themes.value.filter((theme) => !isThemeCurrentlyApplied(theme.id))
+      : [])
+  ].filter(matches);
 
   const setTheme = useCallback(
     async (theme: ThemeMetadata) => {
       if (isThemeCurrentlyApplied(theme.id)) return;
       setIsApplying(true);
       try {
-        const fullTheme = await ThemesRouter.installTheme.query({
-          id: theme.id,
-          compatibilityVersion: THEME_COMPATIBILITY_VERSION,
-          userId: user?.id
-        });
-        if (!fullTheme) return;
+        const fullTheme = await installTheme(theme.id);
         setCurrentTheme(fullTheme);
       } catch (e) {
         console.error(e);
@@ -145,7 +94,7 @@ function ThemesList() {
         setIsApplying(false);
       }
     },
-    [isThemeCurrentlyApplied, setCurrentTheme, user?.id]
+    [isThemeCurrentlyApplied, setCurrentTheme]
   );
 
   return (
@@ -218,7 +167,7 @@ function ThemesList() {
           mt: 2
         }}
       >
-        {themes.isInitialLoading ? (
+        {themes.status === "pending" ? (
           <Loader title={strings.loadingThemes()} />
         ) : (
           <VirtualizedGrid
@@ -227,9 +176,7 @@ function ThemesList() {
             getItemKey={(index) => items[index].id}
             estimatedSize={285}
             mode="dynamic"
-            onEndReached={() =>
-              themes.hasNextPage ? themes.fetchNextPage() : null
-            }
+            onEndReached={() => {}}
             renderItem={({ item: theme }) => (
               <ThemeItem
                 key={theme.id}
@@ -241,8 +188,8 @@ function ThemesList() {
             )}
           />
         )}
-        {!themes.isInitialLoading && themes.isFetching ? (
-          <Loading color="accent" sx={{ mt: 2 }} />
+        {themes.status === "rejected" ? (
+          <Text variant="error">{themes.reason.message}</Text>
         ) : null}
       </Box>
     </>

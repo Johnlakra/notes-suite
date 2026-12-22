@@ -35,65 +35,6 @@ import {
   User
 } from "@notesnook/core";
 
-export function getSubscriptionInfo(user?: User): {
-  title: string;
-  trial?: boolean;
-  paused?: boolean;
-  canceled?: boolean;
-  expiryDate?: string;
-  startDate?: string;
-  autoRenew?: boolean;
-  trialExpiryDate?: string;
-} {
-  user = user || useUserStore.getState().user;
-  const { expiry, plan, status, provider } = user?.subscription || {};
-  if (!expiry) return { title: "Free" };
-
-  const trial = status === SubscriptionStatus.TRIAL;
-  const title =
-    plan === SubscriptionPlan.BELIEVER
-      ? "Believer"
-      : plan === SubscriptionPlan.PRO
-      ? "Pro"
-      : plan === SubscriptionPlan.ESSENTIAL
-      ? "Essential"
-      : plan === SubscriptionPlan.EDUCATION
-      ? "Education"
-      : plan === SubscriptionPlan.LEGACY_PRO
-      ? "Pro (legacy)"
-      : "Free";
-  const autoRenew =
-    (status === SubscriptionStatus.ACTIVE ||
-      status === SubscriptionStatus.TRIAL) &&
-    provider !== SubscriptionProvider.STREETWRITERS;
-  const paused = status === SubscriptionStatus.PAUSED;
-  const canceled = status === SubscriptionStatus.CANCELED;
-
-  const expiryDate =
-    (!!user?.subscription?.expiry &&
-      getFormattedDate(user.subscription.expiry, "date-time")) ||
-    undefined;
-  const trialExpiryDate =
-    (!!user?.subscription?.trialExpiry &&
-      getFormattedDate(user.subscription.trialExpiry, "date-time")) ||
-    undefined;
-  const startDate =
-    (!!user?.subscription?.start &&
-      getFormattedDate(user?.subscription?.start, "date-time")) ||
-    undefined;
-
-  return {
-    title,
-    trial,
-    expiryDate,
-    startDate,
-    trialExpiryDate,
-    autoRenew,
-    paused,
-    canceled
-  };
-}
-
 type Props = {
   minimal?: boolean;
 };
@@ -101,8 +42,6 @@ type Props = {
 export function UserProfile({ minimal }: Props) {
   const user = useUserStore((store) => store.user);
   const profile = useSettingStore((store) => store.profile);
-
-  const { title, trial } = getSubscriptionInfo(user);
 
   if (!user || !user.id)
     return (
@@ -195,15 +134,6 @@ export function UserProfile({ minimal }: Props) {
           </Flex>
         </Flex>
         <Flex sx={{ flexDirection: "column", flex: 1 }}>
-          <Text
-            variant="subBody"
-            sx={{
-              color: "accent"
-            }}
-          >
-            {`${title}${trial ? " (trial)" : ""}`}
-          </Text>
-
           <Text variant={minimal ? "body" : "subtitle"}>
             {profile?.fullName || strings.yourFullName()}{" "}
             {minimal ? null : (

@@ -57,7 +57,7 @@
 	<key>RCTNewArchEnabled</key>
 	<true/>
 	<key>ReactNativeQuickSQLite_AppGroup</key>
-	<string>group.org.streetwriters.notesnook</string>
+	<string>group.com.likhta.notes</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>MaterialCommunityIcons.ttf</string>
@@ -70,6 +70,6 @@
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>appGroupId</key>
-	<string>group.org.streetwriters.notesnook</string>
+	<string>group.com.likhta.notes</string>
 </dict>
 </plist>

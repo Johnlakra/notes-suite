@@ -19,7 +19,6 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import { parseInternalLink } from "@notesnook/core";
 import {
   ScopedThemeProvider,
-  THEME_COMPATIBILITY_VERSION,
   useThemeEngineStore
 } from "@notesnook/theme";
 import React, { PropsWithChildren, useEffect, useState } from "react";
@@ -42,7 +41,7 @@ import {
 } from "./hooks/use-shortcut-manager";
 import { RootNavigation } from "./navigation/navigation-stack";
 import { NotePreviewConfigure } from "./screens/note-preview-configure";
-import { themeTrpcClient } from "./screens/settings/theme-selector";
+import { getThemeUpdate } from "./common/themes";
 import Notifications from "./services/notifications";
 import SettingsService from "./services/settings";
 import { TipManager } from "./services/tip-manager";
@@ -137,26 +136,13 @@ export const withTheme = (
       setTimeout(() => {
         const currentTheme = colorScheme === "dark" ? darkTheme : lightTheme;
         if (!currentTheme) return;
-        themeTrpcClient.updateTheme
-          .query({
-            version: currentTheme.version,
-            compatibilityVersion: THEME_COMPATIBILITY_VERSION,
-            id: currentTheme.id
-          })
-          .then((theme) => {
-            if (theme) {
-              theme.colorScheme === "dark"
-                ? useThemeStore.setState({
-                    darkTheme: theme
-                  })
-                : useThemeStore.setState({
-                    lightTheme: theme
-                  });
-            }
-          })
-          .catch(() => {
-            /* empty */
-          });
+        const theme = getThemeUpdate(currentTheme);
+        if (!theme) return;
+        useThemeStore.setState(
+          theme.colorScheme === "dark"
+            ? { darkTheme: theme }
+            : { lightTheme: theme }
+        );
       }, 1000);
 
       const listener = Appearance.addChangeListener(({ colorScheme }) => {

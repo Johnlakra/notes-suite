@@ -60,11 +60,6 @@ config.dependencies["react-native-vector-icons"] = {
 };
 
 if (isGithubRelease) {
-  config.dependencies["react-native-iap"] = {
-    platforms: {
-      android: null
-    }
-  };
   config.dependencies["react-native-in-app-review"] = {
     platforms: {
       android: null

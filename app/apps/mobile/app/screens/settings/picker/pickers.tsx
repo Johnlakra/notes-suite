@@ -35,11 +35,8 @@ import { Settings, useSettingStore } from "../../../stores/use-setting-store";
 import { useUserStore } from "../../../stores/use-user-store";
 import { MenuItemsList } from "../../../utils/menu-items";
 import { verifyUserWithApplock } from "../functions";
-import PaywallSheet from "../../../components/sheets/paywall";
-import {
-  AVAILABLE_LANGUAGES,
-  strings
-} from "@notesnook/intl";
+import { showLimitNotice } from "../../../utils/limit-notice";
+import { AVAILABLE_LANGUAGES, strings } from "@notesnook/intl";
 import { initLocale } from "../../../common/locale";
 import { isFeatureAvailable } from "@notesnook/common";
 import RNRestart from "react-native-restart";
@@ -180,7 +177,7 @@ export const SidebarTabPicker = createSettingsPicker({
         type: "info",
         actionText: strings.upgrade(),
         func: () => {
-          PaywallSheet.present(result);
+          showLimitNotice(result);
         }
       });
     }
@@ -213,7 +210,7 @@ export const TrashIntervalPicker = createSettingsPicker({
         type: "info",
         actionText: strings.upgrade(),
         func: () => {
-          PaywallSheet.present(disableTrashFeature);
+          showLimitNotice(disableTrashFeature);
         }
       });
     }
@@ -431,7 +428,7 @@ export const ImageCompressionPicker = createSettingsPicker({
         type: "info",
         actionText: strings.upgrade(),
         func: () => {
-          PaywallSheet.present(feature);
+          showLimitNotice(feature);
         }
       });
       return false;

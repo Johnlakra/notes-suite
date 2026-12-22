@@ -27,6 +27,7 @@ import { deriveKey, useKeyStore } from "../interfaces/key-store";
 import { hosts, SubscriptionPlan, SubscriptionStatus } from "@notesnook/core";
 import Config from "../utils/config";
 import { FileStorage } from "../interfaces/fs";
+import { SERVER_URL } from "./brand";
 
 function getHostUrl(hostUrl: keyof typeof hosts, defaultUrl: string) {
   if (IS_TESTING) return defaultUrl;
@@ -45,21 +46,18 @@ async function initializeDatabase(persistence: DatabasePersistence) {
   }
 
   db.host({
-    API_HOST: getHostUrl("API_HOST", "https://api.notesnook.com"),
-    AUTH_HOST: getHostUrl("AUTH_HOST", "https://auth.streetwriters.co"),
-    SSE_HOST: getHostUrl("SSE_HOST", "https://events.streetwriters.co"),
-    ISSUES_HOST: getHostUrl("ISSUES_HOST", "https://issues.streetwriters.co"),
-    SUBSCRIPTIONS_HOST: getHostUrl(
-      "SUBSCRIPTIONS_HOST",
-      "https://subscriptions.streetwriters.co"
-    ),
-    MONOGRAPH_HOST: getHostUrl("MONOGRAPH_HOST", "https://monogr.ph"),
-    NOTESNOOK_HOST: getHostUrl("NOTESNOOK_HOST", "https://notesnook.com"),
+    API_HOST: getHostUrl("API_HOST", SERVER_URL),
+    AUTH_HOST: getHostUrl("AUTH_HOST", SERVER_URL),
+    SSE_HOST: getHostUrl("SSE_HOST", SERVER_URL),
+    ISSUES_HOST: getHostUrl("ISSUES_HOST", SERVER_URL),
+    SUBSCRIPTIONS_HOST: getHostUrl("SUBSCRIPTIONS_HOST", SERVER_URL),
+    MONOGRAPH_HOST: getHostUrl("MONOGRAPH_HOST", SERVER_URL),
+    NOTESNOOK_HOST: getHostUrl("NOTESNOOK_HOST", SERVER_URL),
     ...Config.get("serverUrls", {})
   });
 
   const storage = new NNStorage(
-    "Notesnook",
+    "Likhta",
     () => useKeyStore.getState(),
     persistence
   );

@@ -1,0 +1,30 @@
+services:
+  server:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: mysql+aiomysql://likhta:${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}@db:3306/likhta?charset=utf8mb4
+    # Only this computer can reach the port. Put an HTTPS proxy in front of it.
+    ports: ["127.0.0.1:5264:5264"]
+    volumes: ["files:/srv/data"]
+    depends_on:
+      db: { condition: service_healthy }
+
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: likhta
+      MYSQL_USER: likhta
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes: ["database:/var/lib/mysql"]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -ulikhta -p$$MYSQL_PASSWORD"]
+      interval: 5s
+      retries: 30
+
+volumes:
+  files:
+  database:

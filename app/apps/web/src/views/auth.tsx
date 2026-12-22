@@ -43,6 +43,7 @@ import { AuthenticatorType, User } from "@notesnook/core";
 import { ConfirmDialog, showLogoutConfirmation } from "../dialogs/confirm";
 import { TaskManager } from "../common/task-manager";
 import { strings } from "@notesnook/intl";
+import { PRIVACY_URL, TERMS_URL } from "../common/brand";
 import { ScrollContainer } from "@notesnook/ui";
 import {
   authRoutes,
@@ -210,6 +211,17 @@ export function HeadlessAuth(props: AuthProps) {
   );
 }
 
+/** Asks for a code only if the account uses two-step login. */
+function afterEmail(
+  email: string,
+  mfa: MFAErrorData | undefined,
+  navigate: NavigateFunction
+) {
+  if (!mfa?.primaryMethod) navigate("login:password", { email, password: "" });
+  else
+    navigate("mfa:code", { email, selectedMethod: mfa.primaryMethod, ...mfa });
+}
+
 function LoginEmail(props: BaseAuthComponentProps<"login:email">) {
   const { navigate, canSkip = true, openURL } = props;
 
@@ -230,16 +242,11 @@ function LoginEmail(props: BaseAuthComponentProps<"login:email">) {
         subtitle: strings.authWait()
       }}
       onSubmit={async (form) => {
-        const { primaryMethod, phoneNumber, secondaryMethod } =
-          (await userstore.login(form)) as MFAErrorData;
-
-        navigate("mfa:code", {
-          email: form.email,
-          selectedMethod: primaryMethod,
-          primaryMethod,
-          phoneNumber,
-          secondaryMethod
-        });
+        afterEmail(
+          form.email,
+          (await userstore.login(form)) as MFAErrorData | undefined,
+          navigate
+        );
       }}
     >
       {(form?: EmailFormData) => (
@@ -300,7 +307,7 @@ function LoginPassword(props: BaseAuthComponentProps<"login:password">) {
           Config.get("sessionExpired", false)
         );
         Config.set("sessionExpired", false);
-        openURL("/plans", { authenticated: true });
+        openURL("/", { authenticated: true });
       }}
     >
       {(form?: PasswordFormData) => (
@@ -358,7 +365,7 @@ function Signup(props: BaseAuthComponentProps<"signup">) {
         }
 
         await userstore.signup(form);
-        openURL("/plans", { authenticated: true });
+        openURL("/", { authenticated: true });
       }}
     >
       {(form?: SignupFormData) => (
@@ -386,6 +393,7 @@ function Signup(props: BaseAuthComponentProps<"signup">) {
             defaultValue={form?.["confirm-password"]}
           />
           <SubmitButton text={strings.createAccount()} />
+          {TERMS_URL && PRIVACY_URL ? (
           <Text
             mt={4}
             variant="subBody"
@@ -395,7 +403,7 @@ function Signup(props: BaseAuthComponentProps<"signup">) {
             <Link
               target="_blank"
               rel="noreferrer"
-              href="https://notesnook.com/tos"
+              href={TERMS_URL}
               sx={{ color: "accent" }}
             >
               {strings.signupAgreement[1]()}
@@ -403,13 +411,14 @@ function Signup(props: BaseAuthComponentProps<"signup">) {
             {strings.signupAgreement[2]()}{" "}
             <Link
               rel="noreferrer"
-              href="https://notesnook.com/privacy"
+              href={PRIVACY_URL}
               sx={{ color: "accent" }}
             >
               {strings.signupAgreement[3]()}
             </Link>
             . {strings.signupAgreement[4]()}
           </Text>
+          ) : null}
         </>
       )}
     </AuthForm>
@@ -451,16 +460,11 @@ function SessionExpiry(props: BaseAuthComponentProps<"sessionExpiry">) {
       onSubmit={async () => {
         if (!user) return;
 
-        const { primaryMethod, phoneNumber, secondaryMethod } =
-          (await userstore.login(user)) as MFAErrorData;
-
-        navigate("mfa:code", {
-          email: user.email,
-          selectedMethod: primaryMethod,
-          primaryMethod,
-          phoneNumber,
-          secondaryMethod
-        });
+        afterEmail(
+          user.email,
+          (await userstore.login(user)) as MFAErrorData | undefined,
+          navigate
+        );
       }}
     >
       <AuthField

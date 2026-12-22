@@ -184,7 +184,7 @@ export async function checkAndCreateDir(path: string) {
   const dir =
     Platform.OS === "ios"
       ? RNFetchBlob.fs.dirs.DocumentDir + path
-      : RNFetchBlob.fs.dirs.SDCardDir + "/Notesnook/" + path;
+      : RNFetchBlob.fs.dirs.SDCardDir + "/Likhta/" + path;
 
   try {
     const exists = await RNFetchBlob.fs.exists(dir);

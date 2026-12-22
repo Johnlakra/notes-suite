@@ -17,6 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { HELP_URL } from "../../common/brand";
 import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
 import React from "react";
@@ -50,10 +51,7 @@ export const Synced = ({ item, close }) => {
         try {
           close();
           await sleep(300);
-          await openLinkInBrowser(
-            "https://notesnook.com/help/how-is-my-data-encrypted",
-            colors
-          );
+          if (HELP_URL) await openLinkInBrowser(HELP_URL);
         } catch (e) {
           console.error(e);
         }

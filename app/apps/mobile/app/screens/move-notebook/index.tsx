@@ -54,7 +54,7 @@ import { useNavigationFocus } from "../../hooks/use-navigation-focus";
 import { eSendEvent, ToastManager } from "../../services/event-manager";
 import { eUpdateNotebookRoute } from "../../utils/events";
 import { isFeatureAvailable } from "@notesnook/common";
-import PaywallSheet from "../../components/sheets/paywall";
+import { showLimitNotice } from "../../utils/limit-notice";
 
 const {
   useNotebookExpandedStore,
@@ -136,14 +136,14 @@ export const MoveNotebook = (props: NavigationProps<"MoveNotebook">) => {
         excludedItems.push(notebook.id);
       }
       // Exclude and disable items as needed
-      const filtered = tree.filter(item => !excludedItems.includes(item.notebook.id)).map(
-        (treeItem) => {
+      const filtered = tree
+        .filter((item) => !excludedItems.includes(item.notebook.id))
+        .map((treeItem) => {
           return {
             ...treeItem,
             disabled: disabledItems.includes(treeItem.notebook.id)
-          }
-        }
-      );
+          };
+        });
       return filtered;
     }
     filterNotebooks().then((filtered) => {
@@ -259,9 +259,8 @@ export const MoveNotebook = (props: NavigationProps<"MoveNotebook">) => {
               button={{
                 icon: "plus",
                 onPress: async () => {
-                  const notebooksFeature = await isFeatureAvailable(
-                    "notebooks"
-                  );
+                  const notebooksFeature =
+                    await isFeatureAvailable("notebooks");
                   if (!notebooksFeature.isAllowed) {
                     ToastManager.show({
                       message: notebooksFeature.error,
@@ -270,7 +269,7 @@ export const MoveNotebook = (props: NavigationProps<"MoveNotebook">) => {
                       actionText: strings.upgrade(),
                       func: () => {
                         ToastManager.hide();
-                        PaywallSheet.present(notebooksFeature);
+                        showLimitNotice(notebooksFeature);
                       }
                     });
                     return;
@@ -434,7 +433,7 @@ const NotebookItemWrapper = React.memo(
                 actionText: strings.upgrade(),
                 func: () => {
                   ToastManager.hide();
-                  PaywallSheet.present(notebooksFeature);
+                  showLimitNotice(notebooksFeature);
                 }
               });
               return;

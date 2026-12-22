@@ -32,7 +32,9 @@ export const HostIds = [
   "API_HOST",
   "AUTH_HOST",
   "SSE_HOST",
-  "MONOGRAPH_HOST"
+  "MONOGRAPH_HOST",
+  "ISSUES_HOST",
+  "SUBSCRIPTIONS_HOST"
 ] as const;
 export type HostId = (typeof HostIds)[number];
 
@@ -199,7 +201,7 @@ export const defaultSettings: SettingStore["settings"] = {
   doubleSpacedLines: true,
   reminderNotifications: true,
   defaultSnoozeTime: "5",
-  corsProxy: "https://cors.notesnook.com",
+  corsProxy: "",
   reminderNotificationMode: "urgent",
   notificationSound: undefined,
   defaultFontFamily: "sans-serif",

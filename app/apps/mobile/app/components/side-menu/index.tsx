@@ -49,7 +49,7 @@ import { useSideBarDraggingStore } from "./dragging-store";
 import { Button } from "../ui/button";
 import SettingsService from "../../services/settings";
 import { isFeatureAvailable } from "@notesnook/common";
-import PaywallSheet from "../sheets/paywall";
+import { showLimitNotice } from "../../utils/limit-notice";
 import useGlobalSafeAreaInsets from "../../hooks/use-global-safe-area-insets";
 
 /**
@@ -162,17 +162,15 @@ const renderScene = createSceneMap({
   settings: () => null
 });
 
-export const SideMenu = React.memo(
-  function SideMenu() {
-    const { colors } = useThemeColors();
-    const insets = useGlobalSafeAreaInsets();
-    const appLanguage = useSettingStore(
-      (state) => state.settings.appLanguage
-    );
-    const [index, setIndex] = React.useState(
-      SettingsService.getProperty("defaultSidebarTab")
-    );
-    const routes = React.useMemo<SimpleRoute[]>(() => [
+export const SideMenu = React.memo(function SideMenu() {
+  const { colors } = useThemeColors();
+  const insets = useGlobalSafeAreaInsets();
+  const appLanguage = useSettingStore((state) => state.settings.appLanguage);
+  const [index, setIndex] = React.useState(
+    SettingsService.getProperty("defaultSidebarTab")
+  );
+  const routes = React.useMemo<SimpleRoute[]>(
+    () => [
       {
         key: "home",
         title: strings.home()
@@ -185,27 +183,28 @@ export const SideMenu = React.memo(
         key: "tags",
         title: strings.tags()
       }
-    ], [appLanguage]);
+    ],
+    [appLanguage]
+  );
 
-    return (
-      <View
-        style={{
-          flex: 1,
-          backgroundColor: colors.primary.background,
-          paddingTop: insets.top,
-          paddingBottom: insets.bottom
-        }}
-      >
-        <SimpleTabView
-          navigationState={{ index, routes }}
-          renderTabBar={(props) => <TabBar {...props} />}
-          renderScene={renderScene}
-          onIndexChange={setIndex}
-        />
-      </View>
-    );
-  }
-);
+  return (
+    <View
+      style={{
+        flex: 1,
+        backgroundColor: colors.primary.background,
+        paddingTop: insets.top,
+        paddingBottom: insets.bottom
+      }}
+    >
+      <SimpleTabView
+        navigationState={{ index, routes }}
+        renderTabBar={(props) => <TabBar {...props} />}
+        renderScene={renderScene}
+        onIndexChange={setIndex}
+      />
+    </View>
+  );
+});
 
 const TabBar = (props: SimpleTabBarProps) => {
   useSettingStore((state) => state.settings.appLanguage);
@@ -452,7 +451,7 @@ const TabBar = (props: SimpleTabBarProps) => {
                           const notebooksFeature =
                             await isFeatureAvailable("notebooks");
                           if (!notebooksFeature.isAllowed) {
-                            PaywallSheet.present(notebooksFeature);
+                            showLimitNotice(notebooksFeature);
                             return;
                           }
 
@@ -460,7 +459,7 @@ const TabBar = (props: SimpleTabBarProps) => {
                         } else {
                           const tagsFeature = await isFeatureAvailable("tags");
                           if (!tagsFeature.isAllowed) {
-                            PaywallSheet.present(tagsFeature);
+                            showLimitNotice(tagsFeature);
                             return;
                           }
                           presentDialog({

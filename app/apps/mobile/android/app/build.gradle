@@ -133,9 +133,9 @@ android {
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
     }
-    namespace "com.streetwriters.notesnook"
+    namespace "com.likhta.notes"
     defaultConfig {
-        applicationId "com.streetwriters.notesnook"
+        applicationId "com.likhta.notes"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         multiDexEnabled true

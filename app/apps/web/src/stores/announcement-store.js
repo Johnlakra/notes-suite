@@ -21,9 +21,8 @@ import createStore from "../common/store";
 import { db } from "../common/db";
 import BaseStore from "./index";
 import Config from "../utils/config";
-import { isUserSubscribed } from "../hooks/use-is-user-premium";
 import { appVersion } from "../utils/version";
-import { findItemAndDelete, SubscriptionStatus } from "@notesnook/core";
+import { findItemAndDelete } from "@notesnook/core";
 
 /**
  * @extends {BaseStore<AnnouncementStore>}
@@ -98,10 +97,6 @@ async function shouldShowAnnouncement(announcement) {
   const user = await db.user.getUser();
   show = announcement.userTypes.some((userType) => {
     switch (userType) {
-      case "subscribed":
-        return isUserSubscribed(user);
-      case "trial":
-        return user?.subscription?.status === SubscriptionStatus.TRIAL;
       case "loggedOut":
         return !user;
       case "loggedIn":

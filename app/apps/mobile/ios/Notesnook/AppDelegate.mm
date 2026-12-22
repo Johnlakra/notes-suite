@@ -43,7 +43,7 @@
   
   self.reactNativeFactory = factory;
   self.window = [[UIWindow alloc] initWithFrame:[UIScreen mainScreen].bounds];
-  [factory startReactNativeWithModuleName: @"Notesnook"
+  [factory startReactNativeWithModuleName: @"Likhta"
                                       inWindow:self.window
                            launchOptions:launchOptions];
 

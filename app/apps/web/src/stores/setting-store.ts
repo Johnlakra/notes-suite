@@ -35,7 +35,9 @@ export const HostIds = [
   "API_HOST",
   "AUTH_HOST",
   "SSE_HOST",
-  "MONOGRAPH_HOST"
+  "MONOGRAPH_HOST",
+  "ISSUES_HOST",
+  "SUBSCRIPTIONS_HOST"
 ] as const;
 export type HostId = (typeof HostIds)[number];
 
@@ -56,7 +58,7 @@ class SettingStore extends BaseStore<SettingStore> {
   fullBackupReminderOffset = Config.get("fullBackupReminderOffset", 0);
   backupStorageLocation = PATHS.backupsDirectory;
   doubleSpacedParagraphs = Config.get("doubleSpacedLines", true);
-  markdownShortcuts = Config.get("markdownShortcuts", false);
+  markdownShortcuts = Config.get("markdownShortcuts", true);
   fontLigatures = Config.get("fontLigatures", false);
   notificationsSettings = Config.get("notifications", { reminder: true });
   isFullOfflineMode = Config.get("fullOfflineMode", false);

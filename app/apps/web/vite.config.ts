@@ -45,6 +45,8 @@ const isDesktop = process.env.PLATFORM === "desktop";
 const isThemeBuilder = process.env.THEME_BUILDER === "true";
 const isAnalyzing = process.env.ANALYZING === "true";
 
+const IMAGE_PROXY = "https://cors.notesnook.com/";
+
 export default defineConfig({
   envPrefix: "NN_",
   root: "src/",
@@ -75,7 +77,7 @@ export default defineConfig({
     }
   },
   define: {
-    APP_TITLE: `"${isThemeBuilder ? "Notesnook Theme Builder" : "Notesnook"}"`,
+    APP_TITLE: `"${isThemeBuilder ? "Likhta Theme Builder" : "Likhta"}"`,
     GIT_HASH: `"${gitHash}"`,
     APP_VERSION: `"${version}"`,
     PUBLIC_URL: `"${process.env.PUBLIC_URL || ""}"`,
@@ -131,6 +133,7 @@ export default defineConfig({
     }
   },
   plugins: [
+    removeImageProxy(),
     ...(isAnalyzing
       ? [
           visualizer({
@@ -196,6 +199,19 @@ export default defineConfig({
         ])
   ]
 });
+
+// The importer library fetches images through Notesnook's proxy, which would
+// tell a third party what is in the imported notes. Fetch them directly.
+function removeImageProxy(): Plugin {
+  return {
+    name: "remove-image-proxy",
+    enforce: "pre",
+    transform(code, id) {
+      if (id.includes("@notesnook-importer") && code.includes(IMAGE_PROXY))
+        return { code: code.replaceAll(IMAGE_PROXY, ""), map: null };
+    }
+  };
+}
 
 function emitEditorStyles(): OutputPlugin {
   return {

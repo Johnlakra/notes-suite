@@ -175,7 +175,7 @@ async function fetchWrapped(
     const serverName = getServerNameFromHost(host);
     if (serverName)
       throw new Error(
-        `${serverName} is not responding. Please check your internet connection. If the problem persists, feel free email us at support@streetwriters.co. (Reference error: ${
+        `${serverName} is not responding. Check your connection and that the server is running. (Reference error: ${
           (e as Error).message
         })`
       );

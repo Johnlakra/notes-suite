@@ -156,12 +156,9 @@ const onBoot = async () => {
 };
 
 const registerHeadlessTask = () =>
-  AppRegistry.registerHeadlessTask(
-    "com.streetwriters.notesnook.BOOT_TASK",
-    () => {
-      return onBoot;
-    }
-  );
+  AppRegistry.registerHeadlessTask("com.likhta.notes.BOOT_TASK", () => {
+    return onBoot;
+  });
 export const BackgroundSync = {
   start,
   registerHeadlessTask,

@@ -21,13 +21,11 @@ import { Debug, IssueReportResponse } from "@notesnook/core";
 import { getModel, getBrand, getSystemVersion } from "react-native-device-info";
 import { useThemeColors } from "@notesnook/theme";
 import React, { useRef, useState } from "react";
-import { Linking, Platform, Text, TextInput, View } from "react-native";
+import { Linking, Platform, TextInput, View } from "react-native";
 import { getVersion } from "react-native-device-info";
 import { useStoredRef } from "../../../hooks/use-stored-ref";
 import { eSendEvent, ToastManager } from "../../../services/event-manager";
-import PremiumService from "../../../services/premium";
 import { useUserStore } from "../../../stores/use-user-store";
-import { openLinkInBrowser } from "../../../utils/functions";
 import { AppFontSize } from "../../../utils/size/index";
 import DialogHeader from "../../dialog/dialog-header";
 import { Button } from "../../ui/button";
@@ -36,7 +34,6 @@ import Heading from "../../ui/typography/heading";
 import Paragraph from "../../ui/typography/paragraph";
 import { strings } from "@notesnook/intl";
 import { DefaultAppStyles } from "../../../utils/styles";
-import Config from "react-native-config";
 import { db } from "../../../common/database";
 import FormInput, {
   createFormRef,
@@ -86,9 +83,7 @@ export const Issue = ({
 App version: ${getVersion()}
 Platform: ${Platform.OS}
 Device: ${getBrand() || ""}-${getModel() || ""}-${getSystemVersion() || ""}
-Pro: ${PremiumService.get()}
-Logged in: ${user ? "yes" : "no"}
-Github Release: ${Config.GITHUB_RELEASE === "true" ? "Yes" : "No"}`,
+Logged in: ${user ? "yes" : "no"}`,
         accessToken: user ? await db.tokenManager.getAccessToken() : undefined,
         email: user ? undefined : formRef.current.getValue("email").trim()
       });
@@ -157,8 +152,6 @@ Github Release: ${Config.GITHUB_RELEASE === "true" ? "Yes" : "No"}`,
   }
 
   const responseInfo = getResponseInfo(issueReportResponse.current);
-
-  console.log(responseInfo, issueReportResponse.current);
 
   return (
     <View
@@ -280,46 +273,6 @@ Github Release: ${Config.GITHUB_RELEASE === "true" ? "Yes" : "No"}`,
             width="100%"
             type="accent"
           />
-
-          <Paragraph
-            color={colors.secondary.paragraph}
-            size={AppFontSize.xs}
-            style={{
-              marginTop: DefaultAppStyles.GAP_VERTICAL,
-              textAlign: "center"
-            }}
-          >
-            {strings.issueNotice[0]()}{" "}
-            <Text
-              onPress={() => {
-                Linking.openURL(
-                  "https://github.com/streetwriters/notesnook/issues"
-                );
-              }}
-              style={{
-                textDecorationLine: "underline",
-                color: colors.primary.accent
-              }}
-            >
-              github.com/streetwriters/notesnook.
-            </Text>{" "}
-            {strings.issueNotice[1]()}{" "}
-            <Text
-              style={{
-                textDecorationLine: "underline",
-                color: colors.primary.accent
-              }}
-              onPress={async () => {
-                try {
-                  await openLinkInBrowser("https://discord.gg/zQBK97EE22");
-                } catch (e) {
-                  console.error(e);
-                }
-              }}
-            >
-              {strings.issueNotice[2]()}
-            </Text>
-          </Paragraph>
         </>
       )}
     </View>

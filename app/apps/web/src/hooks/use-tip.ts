@@ -124,17 +124,7 @@ const getDefaultTips = (): Record<
   },
   favorites: { text: () => strings.favoritesEmpty() },
   monographs: {
-    text: () => strings.monographsEmpty(),
-    button: {
-      title: strings.whatAreMonographs(),
-      icon: ArrowTopRight,
-      onClick() {
-        window.open(
-          "https://notesnook.com/help/publish-notes-with-monographs",
-          "_blank"
-        );
-      }
-    }
+    text: () => strings.monographsEmpty()
   },
   notebooks: {
     text: () => strings.notebooksEmpty(),

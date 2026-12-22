@@ -35,7 +35,7 @@ import { eSendEvent } from "../services/event-manager";
 import { editorState } from "../screens/editor/tiptap/utils";
 import { eOnLoadNote } from "../utils/events";
 import { strings } from "@notesnook/intl";
-import PaywallSheet from "../components/sheets/paywall";
+import { showLimitNotice } from "../utils/limit-notice";
 import { presentDialog } from "../components/dialog/functions";
 import { launchNewNoteTab } from "../hooks/use-shortcut-manager";
 
@@ -78,7 +78,7 @@ const AppNavigation = React.memo(
 
           if (
             parsedLink?.type === "notebook" ||
-            url?.startsWith("https://app.notesnook.com/open_notebook?")
+            url?.startsWith("likhta://app/open_notebook?")
           ) {
             const id = parsedLink?.id || new URL(url).searchParams.get("id");
             if (id) {
@@ -92,7 +92,7 @@ const AppNavigation = React.memo(
             }
           } else if (
             parsedLink?.type === "tag" ||
-            url?.startsWith("https://app.notesnook.com/open_tag?")
+            url?.startsWith("likhta://app/open_tag?")
           ) {
             const id = parsedLink?.id || new URL(url).searchParams.get("id");
             if (id) {
@@ -107,7 +107,7 @@ const AppNavigation = React.memo(
             }
           } else if (
             parsedLink?.type === "color" ||
-            url?.startsWith("https://app.notesnook.com/open_color?")
+            url?.startsWith("likhta://app/open_color?")
           ) {
             const id = parsedLink?.id || new URL(url).searchParams.get("id");
             if (id) {
@@ -301,8 +301,6 @@ let Settings: any = null;
 let ManageTags: any = null;
 let AddReminder: any = null;
 let RelationsList: any = null;
-let PayWall: any = null;
-let Wrapped: any = null;
 export const RootNavigation = () => {
   const introCompleted = useSettingStore(
     (state) => state.settings.introCompleted
@@ -352,7 +350,7 @@ export const RootNavigation = () => {
             positiveText: strings.upgrade(),
             negativeText: strings.cancel(),
             positivePress: async () => {
-              PaywallSheet.present(reminderFeature);
+              showLimitNotice(reminderFeature);
             }
           });
           useSettingStore.setState({
@@ -484,21 +482,6 @@ export const RootNavigation = () => {
             RelationsList =
               RelationsList || require("../screens/relations-list").default;
             return RelationsList;
-          }}
-        />
-        <RootStack.Screen
-          name="PayWall"
-          getComponent={() => {
-            PayWall = PayWall || require("../components/paywall").default;
-            return PayWall;
-          }}
-        />
-
-        <RootStack.Screen
-          name="Wrapped"
-          getComponent={() => {
-            Wrapped = Wrapped || require("../screens/wrapped").default;
-            return Wrapped;
           }}
         />
       </RootStack.Navigator>
