@@ -19,9 +19,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { SettingsGroup } from "./types";
 import { useStore as useSettingStore } from "../../stores/setting-store";
-import { useStore as useUserStore } from "../../stores/user-store";
 import { getPlatform } from "../../utils/platform";
-import { db } from "../../common/db";
 import Config from "../../utils/config";
 import { showToast } from "../../utils/toast";
 import { PromptDialog } from "../prompt";
@@ -33,26 +31,6 @@ export const PrivacySettings: SettingsGroup[] = [
     section: "privacy",
     header: strings.general(),
     settings: [
-      {
-        key: "marketing",
-        title: strings.marketingEmails(),
-        description: strings.marketingEmailsDesc(),
-        onStateChange: (listener) =>
-          useUserStore.subscribe((s) => s.user?.marketingConsent, listener),
-        isHidden: () => !useUserStore.getState().isLoggedIn,
-        components: [
-          {
-            type: "toggle",
-            isToggled: () => !!useUserStore.getState().user?.marketingConsent,
-            toggle: async () => {
-              await db.user.changeMarketingConsent(
-                !useUserStore.getState().user?.marketingConsent
-              );
-              await useUserStore.getState().refreshUser();
-            }
-          }
-        ]
-      },
       {
         key: "hide-note-title",
         title: strings.hideNoteTitle(),

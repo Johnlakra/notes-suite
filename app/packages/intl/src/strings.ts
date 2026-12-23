@@ -755,12 +755,6 @@ $day$: Current day (eg. Monday)`,
       ],
       body: () =>
         t`Your privacy matters to us, no matter who you are. In a world where everyone is trying to spy on you, Likhta encrypts all your data before it leaves your device. With Likhta no one can ever sell your data again.`
-    },
-    {
-      tesimonial: () =>
-        t`You simply cannot get any better of a note taking app than @notesnook. The UI is clean and slick, it is feature rich, encrypted, reasonably priced (esp. for students & educators) & open source`,
-      link: "https://twitter.com/andrewsayer/status/1637817220113002503",
-      user: () => t`@andrewsayer on Twitter`
     }
   ],
   shortcutCreated: () => actions.created.shortcut(1),

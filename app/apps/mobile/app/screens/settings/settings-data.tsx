@@ -898,26 +898,6 @@ export function getSettingsGroups(): SettingSection[] {
       name: strings.privacyAndSecurity(),
       sections: [
         {
-          id: "marketing-emails",
-          type: "switch",
-          icon: "email-newsletter",
-          name: strings.marketingEmails(),
-          description: strings.marketingEmailsDesc(),
-          modifer: async () => {
-            try {
-              await db.user?.changeMarketingConsent(
-                !useUserStore.getState().user?.marketingConsent
-              );
-              useUserStore.getState().setUser(await db.user?.fetchUser());
-            } catch (e) {
-              ToastManager.error(e as Error);
-            }
-          },
-          getter: (current: any) => current?.marketingConsent,
-          useHook: () => useUserStore((state) => state.user),
-          hidden: (current) => !current
-        },
-        {
           id: "cors-bypass",
           type: "input",
           name: strings.corsBypass(),

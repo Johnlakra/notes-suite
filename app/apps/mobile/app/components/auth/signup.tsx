@@ -95,7 +95,8 @@ export const Signup = ({
       setUser(user);
       setLastSynced(await db.lastSynced());
       clearMessage();
-      setEmailVerifyMessage();
+      // A server without email set up confirms new accounts itself.
+      if (!user?.isEmailConfirmed) setEmailVerifyMessage();
       Navigation.navigate("FluidPanelsView");
       return true;
     } catch (e) {

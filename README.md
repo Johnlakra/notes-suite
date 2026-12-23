@@ -7,7 +7,7 @@ server you run yourself. Likhta is a modified version of
 | Folder | What it is |
 | --- | --- |
 | `app/apps/web` | Web app |
-| `app/apps/mobile` | iOS and Android app (React Native). In progress, not tested yet. [How to build it](app/apps/mobile/README.md) |
+| `app/apps/mobile` | iOS and Android app (React Native). On Android, sign-up, writing notes and two-way sync with the web app have been tested. iOS has not been run yet. [How to build it](app/apps/mobile/README.md) |
 | `server` | Accounts, sync and published notes. [How to run it](server/README.md) |
 | `app/packages/standalone-editor` | The text editor, for use in any project. [Docs](app/packages/standalone-editor/README.md) |
 | `app/packages/design-system` | Themes, colors, spacing and fonts. [Docs](app/packages/design-system/README.md) |
